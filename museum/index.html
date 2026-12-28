@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>한밤의 박물관</title>
+<meta name="claude:search" content="초등학교 5학년 한국사 방탈출 게임. 학생이 반과 번호를 적고 불 꺼진 박물관에 들어가, 선사시대부터 6·25전쟁까지 여섯 전시관에서 유물 수수께끼를 풀어 보물 열쇠를 모으고 탈출해요. 손전등으로 비추는 어두운 전시관 그림과 돌짐승 안내자 묘묘가 나오고, 걸린 시간으로 랭킹을 매겨요. 역사 퀴즈, 박물관 탈출 게임.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14282b;--soft:#4c6163;--line:#c9d6d1;--red:#b83a26;--brass:#e8b83e;--night:#0c2b30;--pale:#e9f1ec;--ok:#1f6b52;
+--t:Hahmlet,"Nanum Myeongjo",AppleMyungjo,Batang,serif;--b:"IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:500 17px/1.6 var(--b);overflow:hidden;word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,dl,dd{margin:0}h1,h2,h3{font-family:var(--t);font-weight:900;line-height:1.15;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:46px;padding:8px 18px;background:#d9e5df;font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.5;cursor:default}
+.go{background:var(--red);color:#fff;font-size:19px;box-shadow:0 4px 0 #74200f}.go:active{transform:translateY(3px);box-shadow:0 1px 0 #74200f}
+:focus-visible{outline:3px solid #1669c9;outline-offset:2px}
+[hidden]{display:none!important}
+.scr{position:fixed;inset:0;display:none;flex-direction:column}.scr.on{display:flex}
+.num{font-variant-numeric:tabular-nums}
+.top{position:relative;z-index:6;display:flex;gap:10px;align-items:center;padding:8px max(16px,2vw);background:var(--night);color:#fff}
+.top h2{flex:1;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top b{font-size:22px}.top button{background:#255057;min-height:44px;padding:6px 14px;white-space:nowrap}
+.keys{display:flex;gap:3px}.keys svg{width:15px;height:30px;opacity:.28}.keys .on{opacity:1}
+@media(max-width:620px){.top h2{font-size:18px}.keys{display:none}.top{gap:8px}.top button{padding:6px 11px;font-size:15px}.top b{font-size:19px}}
+
+/* 시작 */
+#home{overflow:auto}#home>svg,#end>svg{position:fixed;inset:0;width:100%;height:100%}
+.ticket{position:relative;margin:auto 6vw auto auto;width:min(390px,calc(100vw - 32px));background:#fff;border-radius:14px;overflow:hidden;flex:none}
+.ticket header{background:var(--red);color:#fff;padding:20px 24px 24px;border-bottom:3px dashed #fff}
+.ticket h1{font-size:42px}.ticket header p{margin-top:8px;font-size:16px;line-height:1.5}
+.ticket form{padding:18px 24px 20px}
+.two{display:flex;gap:12px}.two>*{flex:1}
+label{display:block;font-weight:700}
+input{display:block;width:100%;height:54px;border:2px solid var(--soft);border-radius:10px;padding:0 14px;background:#fff;font-size:22px;font-weight:700}
+.err{color:var(--red);font-size:15px;min-height:26px}
+.ticket form button{width:100%;margin-top:8px}
+.ticket small{display:block;font-size:14px;color:var(--soft);margin-top:12px;line-height:1.5}
+@media(max-width:820px){.ticket{margin:44vh auto 20px}#home>svg{height:62vh;bottom:auto}}
+
+/* 이야기 */
+#story{background:var(--night);color:#fff;overflow:auto;padding:24px}
+#story>div{margin:auto;width:min(860px,100%);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:32px;align-items:center}
+#story h2{font-size:36px;margin-bottom:14px}#story p{margin-bottom:10px;font-size:18px}
+#story ul{margin:0 0 18px;padding-left:22px}#story li{margin-bottom:4px}#story li b{color:var(--brass)}
+@media(max-width:700px){#story>div{grid-template-columns:minmax(0,1fr);gap:6px}#story svg{height:190px}#story h2{font-size:30px}}
+
+/* 안내도 */
+#lobby{background:#17464c}
+.plan{flex:1;overflow:auto;padding:14px max(16px,3vw) 18px;display:flex;flex-direction:column;gap:12px}
+.say{display:flex;gap:12px;align-items:center;color:#fff;font-size:17px;line-height:1.45}.say svg{flex:none;width:74px;height:66px}
+.doors{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;min-height:300px;max-height:520px}
+.door{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;padding:12px 8px;border-radius:200px 200px 0 0;background:var(--w);color:#fff;border:8px solid #d8c79c;border-bottom:0;line-height:1.25;font-size:17px;overflow:hidden}
+.door svg{width:100%;flex:1;min-height:0}.door span{font-family:var(--t);font-weight:900}.door em{font-style:normal;font-size:14px;background:#0c2b30cc;border-radius:20px;padding:4px 12px}
+.door:disabled{opacity:1;background:#0c2b30;border-color:#56716d}.door:disabled svg{opacity:.25}
+.door.now{animation:gl 1.6s infinite}@keyframes gl{50%{border-color:#fff3c4}}
+.exit{display:flex;gap:14px;align-items:center;justify-content:center;background:#0c2b30;color:#fff;border-radius:12px;padding:10px 18px;flex-wrap:wrap}
+@media(max-width:900px){.doors{grid-template-columns:repeat(3,minmax(0,1fr));min-height:430px;max-height:none}}
+
+/* 전시관 */
+#hall{background:var(--w)}
+.wall{position:relative;flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;--x:50%;--y:42%}
+.wall>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.torch{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--x) var(--y),transparent 0 90px,#06181ba6 320px)}
+.wall.lit .torch{display:none}
+.cases{position:relative;flex:1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2vw;padding:10px 3vw 0;min-height:250px}
+.case{background:none;padding:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:17px;line-height:1.3}
+.case svg{flex:1;min-height:0;width:100%;max-height:430px}
+.case.done svg{position:relative;z-index:3}
+.case span{position:relative;z-index:4;background:#fff;padding:7px 16px;border-radius:6px;margin-top:-6px;text-align:center}
+.case.done span{background:var(--brass)}
+.cone{opacity:0}.done .cone{opacity:1}
+.floor{position:relative;z-index:4;display:flex;gap:16px;align-items:center;padding:12px max(16px,3vw) calc(12px + env(safe-area-inset-bottom,0px));background:#0c2b30;color:#fff}
+.floor .say{flex:1}.floor .go{display:flex;align-items:center;gap:10px;padding:8px 20px}.floor .go svg{width:52px;height:44px}
+.bits{display:flex;gap:6px}.bits i{font:900 24px/46px var(--t);width:46px;height:48px;text-align:center;border-radius:8px;background:var(--brass);color:var(--ink)}.bits i.no{background:#255057;color:#a9c2c0}
+@media(max-width:760px){.cases{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-bottom:12px}.cases .case{height:max(200px,29vh)}.floor{flex-wrap:wrap}.floor .say{flex:1 0 100%;font-size:16px}.floor .say svg{width:56px;height:50px}.floor .go{margin-left:auto}.bits i{width:38px;height:42px;font:900 20px/42px var(--t)}}
+
+/* 문제 */
+#quiz{background:#fff;z-index:5}#quiz .top{background:var(--w)}#quiz .top button{background:#0004}
+.body{flex:1;overflow:auto;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
+.info{background:var(--pale);padding:18px max(18px,2vw)}
+.info svg.obj{display:block;width:100%;height:min(26vh,200px);margin-bottom:10px}
+.info h3{font-size:25px;margin-bottom:8px}.info b{background:linear-gradient(transparent 60%,#f6d680 60%)}
+.hint{background:#fff;border:2px solid var(--brass);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:16px}
+.work{padding:18px max(18px,2.4vw);display:flex;flex-direction:column;gap:14px}
+.work h3{font:700 20px/1.4 var(--b)}.work .how{font-size:15px;color:var(--soft);margin-top:-10px}
+.foot{display:flex;gap:12px;align-items:center;padding:10px max(16px,2vw) calc(12px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--line);background:#fff}
+.foot p{flex:1;font-size:16px;line-height:1.4}.foot p.bad{color:var(--red);font-weight:700}
+@media(max-width:820px){.body{display:block}.info{display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 14px;align-items:start}.info svg.obj{height:96px;margin:0;grid-row:1/3}.info h3{font-size:22px}.info p,.info .hint{grid-column:1/3;font-size:16px}.info h3{align-self:center;grid-row:1/3;margin:0}}
+@media(max-width:560px){.foot{flex-wrap:wrap}.foot p{flex:1 0 100%}.foot p:empty{display:none}.foot button{flex:1}}
+.tray{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--pale);border-radius:12px;min-height:70px;align-items:center;position:sticky;top:0;z-index:2}
+.tray:empty::before{content:"카드를 모두 놓았어요. 정답 확인을 눌러 보세요.";color:var(--soft);font-size:16px}
+.tk{background:#fff;border:2px solid var(--soft);font-size:17px;line-height:1.35;padding:7px 14px;text-align:left}
+.tk.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ok{background:#d3eadd!important;border-color:var(--ok)!important;color:#0f4635!important}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;flex:1}
+.bin{border:3px solid var(--w);border-radius:12px;overflow:hidden;min-height:170px;cursor:pointer;display:flex;flex-direction:column}
+.bin>button{border-radius:0;background:var(--w);color:#fff;font-size:18px;width:100%}
+.bin>div{padding:10px;display:grid;gap:8px;align-content:start}.bin.can,.slot.can{background:#fdf3d4}
+.pair{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.slot{border:2px dashed var(--soft);background:#fff;min-height:48px;line-height:1.35;padding:6px 12px}
+.slot.full{border-style:solid;background:var(--pale)}
+.pass{font-size:18px;line-height:2.7}.pass .slot{display:inline-block;min-width:104px;min-height:44px;margin:0 3px;vertical-align:middle;font-size:17px;padding:4px 12px}
+.place{position:relative;margin:0 auto;width:min(100%,440px)}.place>svg{display:block;width:100%}
+.place .slot{position:absolute;transform:translate(-50%,-50%);min-width:70px;padding:4px 10px;font-size:16px;white-space:nowrap;min-height:44px}
+.list{display:grid;gap:9px}
+.it{display:flex;gap:14px;align-items:center;text-align:left;background:#fff;border:2px solid var(--line);font-weight:500;line-height:1.45;padding:10px 14px;width:100%}
+.it i{flex:none;font:900 19px/36px var(--t);width:36px;height:36px;border-radius:50%;background:var(--pale);text-align:center}
+.it.on{border-color:var(--ink);background:var(--pale)}.it.on i{background:var(--ink);color:#fff}.it.ok i{background:var(--ok);color:#fff}
+.maps{grid-template-columns:repeat(5,minmax(0,1fr))}.maps .it{flex-direction:column;align-items:stretch;gap:6px;position:relative;font-size:16px}.maps svg{width:100%;height:250px;background:#dcebec;border-radius:8px}.maps i{position:absolute;top:8px;left:8px}
+@media(max-width:1000px){.maps{grid-template-columns:repeat(3,minmax(0,1fr))}.tray{max-height:32vh;overflow:auto}}
+@media(max-width:560px){.maps{grid-template-columns:repeat(2,minmax(0,1fr))}.maps svg{height:190px}.pair{gap:8px}}
+.ox{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:9px}.ox span{flex:1}
+.ox button{width:52px;padding:0;font:900 21px var(--t)}.ox .on{background:var(--ink);color:#fff}
+.code{justify-content:center;display:flex;flex-wrap:wrap;gap:8px}.code div{width:58px;text-align:center;border-radius:8px;background:var(--pale);padding:5px 0;font-weight:700}.code div.at{outline:3px solid var(--red)}.code b{display:block;font:900 24px/1.3 var(--t);min-height:32px}
+.grid{justify-content:center;display:grid;grid-template-columns:34px repeat(5,minmax(0,62px));gap:6px;align-items:center;text-align:center}.grid button{padding:0;height:50px;font:900 22px var(--t);background:#ecdcb0}
+.wslots{display:flex;gap:12px;justify-content:center}.wslots button{width:78px;height:92px;padding:0;font:900 42px var(--t);background:#fff;border:3px solid var(--w)}.wslots .empty{border-style:dashed}
+.tiles{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;min-height:66px}.tiles button{width:62px;height:62px;padding:0;font:900 30px var(--t);background:var(--brass);box-shadow:0 4px 0 #a37813}
+.chest{width:100%;height:min(30vh,230px)}
+
+/* 알림 창 */
+#pop{position:fixed;inset:0;z-index:9;background:#06181bd9;display:grid;place-items:center;padding:16px;overflow:auto}
+#pop>div{background:#fff;border-radius:16px;padding:24px 26px;width:min(520px,100%);text-align:center}
+#pop h2{font-size:30px;margin-bottom:10px}#pop p{margin-bottom:14px}#pop .go{min-width:180px}
+#pop .bit{font:900 46px/84px var(--t);width:84px;height:84px;margin:0 auto 12px;border-radius:12px;background:var(--brass)}
+#pop svg{height:150px;width:100%}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* 끝과 랭킹 */
+#end{overflow:auto}
+.fin{position:relative;flex:none;margin:auto 6vw auto auto;width:min(420px,calc(100vw - 32px));background:#fff;border-radius:14px;padding:24px}
+.fin h1{font-size:34px}.fin dl{margin:14px 0}.fin dl div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0}
+.fin dd{font-weight:700}.fin .big{display:block;border:0;background:var(--brass);border-radius:10px;padding:10px 16px}.fin .big dd{font:900 48px/1.1 var(--t)}
+.fin button{width:100%;margin-top:10px}.fin small{display:block;font-size:14px;color:var(--soft);line-height:1.5}.fin code{font:700 24px ui-monospace,Menlo,Consolas,monospace}
+@media(max-width:820px){.fin{margin:36vh auto 20px}#end>svg{height:56vh}}
+#rank{background:#17464c}
+.board{flex:1;overflow:auto;padding:16px max(16px,4vw)}.board>*{max-width:900px;margin-inline:auto}
+.board .row{justify-content:flex-start;margin-bottom:12px;gap:8px}.board .row button{background:#255057;color:#fff}.board .row .on{background:var(--brass);color:var(--ink)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:18px}
+th,td{padding:10px 14px;text-align:left}th{background:var(--pale);font-size:15px}tr+tr td{border-top:1px solid var(--line)}
+td:first-child{font:900 22px var(--t);width:80px}.t1 td{background:var(--brass);font-weight:700}.t2 td,.t3 td{background:#f8eccb}.me td{box-shadow:inset 0 0 0 99px #b83a2622}
+.note{color:#fff;font-size:15px;margin-top:12px}.none{color:#fff;text-align:center;padding:30px 0}.none svg{height:150px}
+.add{display:flex;gap:8px;margin-top:14px;max-width:460px!important;margin-inline:auto}.add input{height:46px;font-size:16px;flex:1}
+@media(max-width:560px){th,td{padding:9px 10px}table{font-size:16px}td:first-child{width:56px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<section class="scr on" id="home"><div class="ticket"><header><h1>한밤의 박물관</h1><p>불 꺼진 박물관에 갇혔다! 여섯 전시관의 보물 열쇠를 찾아 탈출하세요.</p></header>
+<form id="f" novalidate><div class="two"><label for="c">반<input id="c" inputmode="numeric" autocomplete="off" maxlength="2"></label><label for="n">번호<input id="n" inputmode="numeric" autocomplete="off" maxlength="2"></label></div>
+<p class="err" id="err" role="alert"></p><button class="go">입장하기</button><button type="button" id="cont" hidden></button><button type="button" id="hr">랭킹 보기</button>
+<small id="len"></small></form></div></section>
+<section class="scr" id="story"><div><div id="sart"></div><div><h2 id="sh"></h2><div id="sp"></div><button class="go" id="sgo">손전등 켜기</button></div></div></section>
+<section class="scr" id="lobby"><div class="top"><h2>박물관 안내도</h2><b class="clk num"></b><button class="snd"></button><button id="quit">처음으로</button></div><div class="plan"><div class="say" id="lsay"></div><div class="doors" id="doors"></div><div class="exit" id="exit"></div></div></section>
+<section class="scr" id="hall"><div class="top"><h2 id="hh"></h2><div class="keys"></div><b class="clk num"></b><button class="snd"></button><button id="toL">안내도</button></div><div class="wall" id="wall"></div><div class="floor" id="floor"></div></section>
+<section class="scr" id="quiz"><div class="top"><h2 id="qh"></h2><b class="clk num"></b><button id="qx">돌아가기</button></div><div class="body"><div class="info" id="info"></div><div class="work" id="work"></div></div><div class="foot"><p id="msg" role="status"></p><button id="hb"></button><button class="go" id="ck">정답 확인</button></div></section>
+<section class="scr" id="end"><div class="fin" id="fin"></div></section>
+<section class="scr" id="rank"><div class="top"><h2>탈출 랭킹</h2><button id="rf">새로고침</button><button id="rb">처음으로</button></div><div class="board"><div class="row" id="tabs"></div><div id="list"></div><p class="note" id="rn"></p>
+<form class="add" id="addf"><input id="addc" aria-label="기록 코드" placeholder="다른 기기의 기록 코드" autocomplete="off"><button>기록 넣기</button></form></div></section>
+<div id="pop" hidden role="dialog" aria-modal="true"><div id="popb"></div></div>
+<script>
+'use strict';
+/* ═════════ 문제 자료 (여기만 고치면 문제가 바뀝니다) ═════════
+   sort  : 알맞은 칸에 나누기      match : 설명과 이름 짝짓기
+   blank : [ ] 안이 정답인 빈칸     place : 지도 위에 놓기
+   order : 적힌 순서가 정답 순서    multi : 1이 맞는 것
+   long:1이 붙은 문제는 40분 코스에서만 나와요.
+   ox    : 1은 O, 0은 X            cipher: 암호 풀기          */
+const LONG=false; // false: 30분 코스(18문제), true: 40분 코스(24문제)
+const WRONG=15, HINT=20; // 오답 한 번, 힌트 한 번에 더해지는 시간(초)
+const HALLS=[
+{name:'선사시대와 고조선',key:'돌도끼 열쇠',wall:'#7b5132',word:'홍익인간',
+ hello:'돌과 흙, 청동으로 만든 유물이 잠든 방이야. 글자도 종이도 없던 때 사람들은 어떻게 살았을까?',
+ riddle:'단군왕검이 고조선을 세울 때 품은 뜻이에요. ‘널리 인간을 이롭게 한다’는 네 글자를 완성하세요.',
+ sum:'뗀석기에서 간석기로, 다시 청동기로! 도구가 발전하면서 마을이 커지고, 우리 역사 최초의 나라 고조선이 세워졌어요.',
+ ex:[
+ {id:'a1',art:'axe',name:'주먹도끼',type:'sort',
+  info:'돌을 깨뜨려 만든 <b>뗀석기</b>예요. 구석기 시대 사람들은 사냥과 채집을 하며 먹을거리를 찾아 옮겨 다녔어요. 약 1만 년 전 날씨가 따뜻해지자 돌을 갈아 <b>간석기</b>를 만들고, 농사를 지으며 한곳에 머물러 살기 시작했어요. 이때가 신석기 시대예요.',
+  ask:'생활 모습을 알맞은 시대로 나누세요.',bins:['구석기 시대','신석기 시대'],
+  items:[['주먹도끼로 짐승을 사냥해요',0],['먹을거리를 찾아 옮겨 다녀요',0],['동굴이나 바위 그늘에서 지내요',0],['갈돌과 갈판으로 곡식을 갈아요',1],['흙으로 그릇을 빚어 곡식을 담아요',1],['움집을 짓고 마을을 이루어요',1]],
+  hint:'농사를 짓게 되면 한곳에 오래 머물러 살고, 곡식을 갈거나 담을 도구가 필요해져요.',
+  why:'구석기 시대에는 옮겨 다니며 살았고, 신석기 시대에는 농사를 지으며 움집에 머물러 살았어요.'},
+ {id:'a2',long:1,art:'pot',name:'빗살무늬 토기',type:'blank',
+  info:'겉면에 빗으로 그은 듯한 무늬가 있는 신석기 시대 대표 그릇이에요. 밑이 뾰족한 것이 많은데, 강가의 모래나 흙에 꽂아 세워 쓰기 좋았어요. 같은 시대 유적에서는 실을 뽑는 <b>가락바퀴</b>, 그물에 매다는 <b>그물추</b>도 나와요.',
+  ask:'신석기 마을에 사는 돌이의 하루를 완성하세요.',
+  text:'돌이네 가족은 물을 구하기 쉬운 [강가]에 [움집]을 짓고 살아요. 돌이는 그물에 [그물추]를 매달아 물고기를 잡았어요. 누나는 [가락바퀴]를 돌려 실을 뽑고, 할머니는 거둔 곡식을 [빗살무늬 토기]에 담아 두셨어요.',
+  extra:['청동 거울','기와집'],hint:'땅을 파고 기둥을 세워 지붕을 덮은 집이 움집이에요. 물고기를 잡을 때는 그물이 가라앉도록 무거운 것을 매달아요.',
+  why:'신석기 시대 사람들은 강가나 바닷가에 모여 살며 농사, 고기잡이, 옷감 짜기를 했어요.'},
+ {id:'a3',art:'dolmen',name:'고인돌',type:'order',
+  info:'청동기 시대 지배자의 무덤이에요. 덮개돌 하나의 무게가 수십 톤이 넘는 것도 있어요. 많은 사람을 움직일 수 있는 힘센 지배자가 나타났다는 뜻이지요. 고창, 화순, 강화의 고인돌 유적은 유네스코 세계유산이에요.',
+  ask:'탁자 모양 고인돌을 만드는 순서대로 누르세요.',
+  items:['땅을 파고 커다란 받침돌 두 개를 세워요','받침돌 꼭대기까지 흙을 쌓아 비탈을 만들어요','통나무를 굴려 덮개돌을 비탈 위로 끌어 올려요','쌓았던 흙을 파내 받침돌이 드러나게 해요','받침돌 사이에 시신과 물건을 넣고 빈 곳을 막아요'],
+  hint:'크레인이 없던 때예요. 무거운 덮개돌을 올리려면 먼저 비탈길이 있어야 해요.',
+  why:'받침돌 세우기, 흙 쌓기, 덮개돌 올리기, 흙 치우기, 시신 모시기 순서예요. 수백 명이 힘을 모아야 했어요.'},
+ {id:'a4',art:'dagger',name:'비파형 동검',type:'match',
+  info:'악기 비파를 닮은 청동 칼이에요. 비파형 동검과 탁자식 고인돌이 나오는 곳을 보면 <b>고조선</b>의 문화가 퍼진 범위를 짐작할 수 있어요. 고조선에는 여덟 가지 법이 있었고, 그중 세 가지가 지금까지 전해져요.',
+  ask:'고조선의 이야기와 법을 읽고, 알 수 있는 사실을 짝지으세요.',
+  pairs:[['곰과 호랑이가 환웅을 찾아와 사람이 되고 싶다고 했다.','곰이나 호랑이를 섬기는 무리가 있었다'],['사람을 죽인 사람은 곧바로 사형에 처한다.','사람의 생명을 소중히 여겼다'],['남을 다치게 한 사람은 곡식으로 갚는다.','농사를 지었고 곡식이 재산이었다'],['남의 물건을 훔친 사람은 노비로 삼는다.','신분의 높고 낮음이 있었다']],
+  hint:'‘노비’는 신분, ‘곡식’은 농사와 재산, ‘사형’은 생명과 관계있는 낱말이에요.',
+  why:'법과 건국 이야기를 살펴보면 그 시대 사람들이 무엇을 중요하게 여겼는지 알 수 있어요.'}]},
+
+{name:'삼국시대',key:'금관 열쇠',wall:'#8d3034',word:'무령왕릉',
+ hello:'고구려, 백제, 신라가 한강을 두고 겨루던 때의 방이야. 여기는 내 고향 백제의 보물도 있어!',
+ riddle:'1971년 공주에서 물길을 고치다가 우연히 발견한 백제 왕의 무덤이에요. 벽돌로 쌓았고, 무덤 주인의 이름이 적힌 돌판과 돌짐승이 나왔어요. 그 돌짐승이 바로 묘묘예요!',
+ sum:'백제, 고구려, 신라 순서로 전성기를 맞았고, 신라가 당을 물리치고 삼국을 통일했어요. 북쪽에서는 발해가 고구려를 이었어요.',
+ ex:[
+ {id:'b1',art:'stele',name:'광개토대왕릉비',type:'order',
+  info:'고구려 장수왕이 아버지 광개토대왕의 업적을 기리려고 세운 비석이에요. 높이가 6미터가 넘어요. 삼국은 농사가 잘되고 중국과 오가기 좋은 <b>한강 유역</b>을 차지하려고 다투었고, 백제, 고구려, 신라 순서로 전성기를 맞았어요.',
+  ask:'일어난 순서대로 누르세요.',
+  items:['백제 근초고왕이 고구려를 공격하고 영토를 크게 넓혔어요','고구려 광개토대왕이 북쪽으로 만주와 요동까지 땅을 넓혔어요','고구려 장수왕이 평양으로 도읍을 옮기고 한강 유역을 차지했어요','신라 진흥왕이 한강 유역을 차지하고 순수비를 세웠어요'],
+  hint:'백제는 4세기, 고구려는 5세기, 신라는 6세기에 전성기를 맞았어요. 장수왕은 광개토대왕의 아들이에요.',
+  why:'근초고왕(4세기), 광개토대왕과 장수왕(5세기), 진흥왕(6세기) 순서예요. 한강을 차지한 나라가 힘이 가장 셌어요.'},
+ {id:'b2',long:1,art:'mapfr',name:'옛 나라 지도',type:'place',bg:'korea',
+  info:'<b>고구려</b>는 북쪽의 산이 많은 곳에서 일어나 평양으로 도읍을 옮겼어요. <b>백제</b>의 마지막 도읍은 금강 옆 사비, 지금의 부여예요. <b>신라</b>는 천 년 가까이 경주를 도읍으로 삼았어요. <b>금관가야</b>는 낙동강 하류에서 철을 많이 만들었고, <b>탐라</b>는 바다 건너 섬나라였어요.',
+  ask:'각 나라의 이름표를 지도에 놓으세요.',
+  spots:[['고구려',18,43],['백제',18,69],['신라',83,68],['금관가야',80,83.5],['탐라',57,95]],
+  hint:'낙동강은 남해로 흘러들어요. 경주는 동해와 가깝고, 부여는 서해와 가까워요.',
+  why:'고구려는 북쪽, 백제는 서남쪽, 신라는 동남쪽, 가야는 낙동강 유역에 자리 잡았어요.'},
+ {id:'b3',art:'crown',name:'신라 금관',type:'sort',
+  info:'경주의 큰 무덤에서 나온 금관이에요. 나뭇가지와 사슴뿔 모양 장식이 달려 있어요. 문화유산이 발견된 곳을 보면 어느 나라 것인지 짐작할 수 있어요. <b>국내성</b>은 고구려, <b>부여와 익산</b>은 백제, <b>경주</b>는 신라의 중심지였어요.',
+  ask:'문화유산을 만든 나라로 나누세요.',bins:['고구려','백제','신라'],
+  items:[['국내성 근처 무용총에 그린 사냥 그림',0],['돌을 계단처럼 쌓은 국내성 근처 장군총',0],['부여에서 나온 금동 대향로',1],['익산 미륵사지 석탑',1],['경주 첨성대',2],['경주 천마총에서 나온 천마도',2]],
+  hint:'문화유산 이름 앞에 있는 지역 이름을 전시 설명에서 찾아보세요.',
+  why:'고구려는 힘찬 무덤 벽화, 백제는 섬세한 공예품과 탑, 신라는 화려한 금 장식과 첨성대를 남겼어요.'},
+ {id:'b4',art:'pagoda',name:'감은사지 석탑',type:'blank',
+  info:'삼국을 통일한 신라의 <b>문무왕</b>은 부처의 힘으로 왜구를 막으려고 절을 짓기 시작했고, 아들 신문왕이 완성했어요. 신라는 당과 힘을 합쳐 백제와 고구려를 차례로 무너뜨렸어요. 그런데 당이 한반도 전체를 차지하려 하자 이번에는 당과 싸웠어요.',
+  ask:'삼국 통일 이야기를 완성하세요.',
+  text:'신라의 [김춘추]는 바다를 건너가 [당]과 동맹을 맺었어요. 김유신이 이끄는 신라군은 황산벌에서 [계백]의 백제군을 이겼어요. 백제에 이어 [고구려]도 무너졌어요. 신라는 매소성과 기벌포에서 당을 물리치고 [문무왕] 때 삼국을 통일했어요. 그 뒤 대조영은 고구려의 옛 땅에 [발해]를 세웠어요.',
+  extra:['을지문덕','일본'],hint:'김춘추는 뒷날 태종 무열왕이 된 사람이에요. 계백은 5천 명의 결사대를 이끈 백제 장군이에요.',
+  why:'신라는 676년에 당을 몰아내고 삼국 통일을 이루었어요. 698년에는 대조영이 발해를 세웠어요.'}]},
+
+{name:'고려시대',key:'청자 열쇠',wall:'#2f7568',word:'상감청자',
+ hello:'비취색 도자기와 책의 나라, 고려의 방이야. 거란, 여진, 몽골이 쳐들어와도 고려 사람들은 굳세게 버텼지.',
+ riddle:'그릇 겉면을 파서 무늬를 새기고, 그 자리를 흰 흙과 붉은 흙으로 메운 뒤 구워 낸 고려의 푸른빛 도자기예요.',
+ sum:'왕건이 후삼국을 통일해 고려를 세웠고, 여러 침입을 이겨 냈어요. 청자, 팔만대장경, 금속 활자는 고려의 자랑이에요.',
+ ex:[
+ {id:'c1',art:'king',name:'태조 왕건',type:'multi',
+  info:'신라의 힘이 약해지자 견훤이 후백제를, 궁예가 후고구려를 세웠어요. 왕건은 918년 고려를 세우고 936년 후삼국을 통일했어요. 왕건은 <b>고구려를 잇는다</b>는 뜻으로 나라 이름을 지었고, 항복한 신라 왕과 발해 사람들을 너그럽게 받아들였어요.',
+  ask:'왕건이 나라를 안정시키려고 한 일 4가지를 모두 고르세요.',
+  items:[['지방의 힘센 호족 집안과 혼인을 맺었어요',1],['백성이 내는 세금을 줄여 주었어요',1],['불교를 장려하고 연등회와 팔관회를 중요하게 여겼어요',1],['고구려의 옛 땅을 되찾으려고 서경(평양)을 중요하게 여겼어요',1],['도읍을 한양으로 옮겼어요',0],['불교를 금지하고 유교만 따르게 했어요',0],['발해에서 온 사람들을 모두 돌려보냈어요',0]],
+  hint:'고려의 도읍은 개경(개성)이었어요. 왕건은 서로 다른 사람들을 하나로 모으려고 했어요.',
+  why:'왕건은 호족, 백성, 불교를 두루 챙기고 북쪽 땅을 되찾으려고 노력했어요.'},
+ {id:'c2',art:'helmet',name:'고려 투구',type:'match',
+  info:'고려는 북쪽의 거란, 여진, 몽골과 바다의 왜구에 맞섰어요. <b>서희</b>는 싸우지 않고 말로 적을 돌려보냈고, <b>강감찬</b>은 거란의 세 번째 침입을 막았어요. <b>윤관</b>은 말을 탄 군사가 있는 부대를 길렀고, <b>김윤후</b>는 몽골군에 맞섰어요. <b>최무선</b>은 화약 만드는 법을 알아냈어요.',
+  ask:'활약한 인물이나 부대를 짝지으세요.',
+  pairs:[['거란 장수와 담판을 벌여 강동 6주를 얻었다.','서희'],['귀주에서 거란군을 크게 물리쳤다.','강감찬'],['별무반을 이끌고 여진을 물리친 뒤 동북 9성을 쌓았다.','윤관'],['처인성에서 백성과 함께 몽골군을 막아 냈다.','김윤후'],['강화도, 진도, 제주도로 옮겨 가며 끝까지 몽골과 싸웠다.','삼별초'],['화포를 만들어 진포에서 왜구의 배를 무찔렀다.','최무선']],
+  hint:'설명에 나온 적의 이름을 먼저 찾아보세요. ‘별무반’은 말을 탄 군사가 있는 부대예요.',
+  why:'고려는 외교와 전투, 새로운 무기로 나라를 지켰어요. 서희의 담판은 말로 이긴 싸움으로 유명해요.'},
+ {id:'c3',long:1,art:'blocks',name:'팔만대장경판',type:'ox',
+  info:'몽골이 쳐들어오자 고려는 도읍을 강화도로 옮기고 맞서 싸웠어요. 이때 부처의 힘으로 적을 물리치기를 바라며 16년에 걸쳐 <b>나무판</b>에 부처의 가르침을 새겼어요. 경판은 바람이 잘 통하게 지은 합천 해인사 장경판전에 지금도 잘 보관되어 있어요.',
+  ask:'팔만대장경 설명이 맞으면 O, 틀리면 X를 누르세요.',
+  items:[['몽골의 침입을 이겨 내려는 마음으로 만들었어요',1],['지금은 합천 해인사에 보관되어 있어요',1],['경판 수가 8만 장이 넘어요',1],['구리를 녹여 만든 금속 활자예요',0],['글자가 고르고 틀린 글자가 거의 없어요',1],['원래 경판은 모두 썩어서 새로 만들었어요',0]],
+  hint:'‘판’은 글자를 새긴 나무판을 뜻해요. 750년이 넘은 경판이 지금도 남아 있어요.',
+  why:'팔만대장경은 나무판에 새긴 것이에요. 경판은 세계기록유산, 장경판전은 세계유산이에요.'},
+ {id:'c4',art:'book',name:'직지',type:'order',
+  info:'1377년 청주 흥덕사에서 금속 활자로 찍은 책이에요. 지금 남아 있는 금속 활자 책 가운데 세계에서 가장 오래되었어요. 금속 활자는 활자를 다시 짜 맞춰 <b>여러 가지 책</b>을 찍을 수 있어요. 활자를 만들 때는 벌집에서 얻은 <b>밀랍</b>을 썼어요.',
+  ask:'금속 활자로 책을 만드는 순서대로 누르세요.',
+  items:['밀랍에 글자를 새겨 글자 모형을 만들어요','글자 모형을 밀랍 가지에 붙이고 흙으로 감싸요','열을 가해 밀랍을 녹여 빼고, 빈 곳에 쇳물을 부어요','식은 뒤 흙을 깨뜨려 활자를 떼어 내고 다듬어요','활자를 판에 짜 맞추고 먹을 칠해 종이에 찍어요'],
+  hint:'밀랍은 뜨거우면 녹아요. 밀랍이 빠져나간 빈자리에 쇳물이 들어가요.',
+  why:'직지는 독일 구텐베르크의 성서보다 70여 년 앞서 금속 활자로 찍은 책이에요.'}]},
+
+{name:'조선시대',key:'한글 열쇠',wall:'#2b4a87',word:'훈민정음',
+ hello:'한양 도성과 궁궐, 과학 기구가 가득한 조선의 방이야. 왼쪽과 오른쪽, 동쪽과 서쪽을 잘 살펴봐!',
+ riddle:'세종대왕이 만든 글자의 이름이에요. ‘백성을 가르치는 바른 소리’라는 뜻을 가진 네 글자를 완성하세요.',
+ sum:'조선은 유교의 가르침으로 나라를 다스렸어요. 세종 때 과학과 한글이 꽃피었고, 임진왜란을 이겨 낸 뒤 영조와 정조가 나라를 새롭게 했어요.',
+ ex:[
+ {id:'d1',art:'sundial',name:'앙부일구',type:'match',
+  info:'오목한 솥 모양의 해시계예요. 글을 모르는 백성도 시각을 알 수 있도록 동물 그림을 그려 넣고, 사람이 많이 다니는 길가에 두었어요. 세종은 농사에 도움이 되도록 하늘과 날씨를 살피는 기구를 만들게 했고, 장영실 같은 과학자가 활약했어요.',
+  ask:'세종 때의 발명품과 책을 짝지으세요.',
+  pairs:[['오목한 그릇에 생긴 해 그림자를 보고 시각을 안다.','앙부일구'],['물이 흐르는 힘으로 인형이 종과 북을 쳐서 시각을 알린다.','자격루'],['그릇에 모인 빗물의 깊이를 재어 비의 양을 안다.','측우기'],['해, 달, 별의 움직임을 살핀다.','혼천의'],['우리 땅에 알맞은 농사 방법을 모아 책으로 엮었다.','농사직설']],
+  hint:'‘자격’은 스스로 친다는 뜻, ‘측우’는 비를 잰다는 뜻이에요. ‘혼천’의 천은 하늘이에요.',
+  why:'세종 때의 과학은 백성의 생활과 농사에 도움을 주려고 발전했어요.'},
+ {id:'d2',art:'city',name:'한양 도성도',type:'place',bg:'hanyang',
+  info:'조선은 유교의 가르침인 인, 의, 예를 도성 문의 이름에 담았어요. <b>동쪽 문에는 인, 서쪽 문에는 의, 남쪽 문에는 예</b>가 들어가요. 북쪽 문은 숙정문이에요. 임금이 경복궁에서 <b>남쪽을 바라보고</b> 앉으면 왼쪽에 조상을 모신 종묘, 오른쪽에 땅과 곡식의 신에게 제사 지내는 사직단이 있어요.',
+  ask:'건물과 문의 이름표를 알맞은 자리에 놓으세요. 지도의 위쪽이 북쪽이에요.',
+  spots:[['숙정문',50,8],['흥인지문',87,62],['돈의문',13,62],['숭례문',50,92],['종묘',71,43],['사직단',29,43]],
+  hint:'지도를 보는 나와 임금은 서로 마주 보고 있어요. 남쪽을 보고 앉은 임금의 왼쪽은 동쪽, 곧 지도의 오른쪽이에요.',
+  why:'흥인지문(동), 돈의문(서), 숭례문(남), 숙정문(북)! 유교를 바탕으로 도읍을 계획했어요.'},
+ {id:'d3',art:'turtle',name:'거북선',type:'order',
+  info:'판옥선에 덮개를 씌우고 쇠못을 꽂은 배예요. 1592년 일본이 쳐들어와 <b>임진왜란</b>이 시작되자, 이순신은 바다에서, 권율과 의병은 육지에서 싸웠어요. 잠시 휴전 이야기가 오갔지만 1597년 일본군이 다시 쳐들어왔고, 전쟁은 1598년에 끝났어요.',
+  ask:'임진왜란에서 일어난 일을 순서대로 누르세요.',
+  items:['일본군이 부산에 쳐들어오고, 선조는 의주로 피란했어요','이순신이 한산도 앞바다에서 학익진으로 크게 이겼어요','권율이 백성과 함께 행주산성에서 일본군을 물리쳤어요','다시 쳐들어온 일본군을 이순신이 배 13척으로 명량에서 막았어요','이순신이 노량에서 마지막 싸움을 하다 숨을 거두었어요'],
+  hint:'한산도 대첩은 1592년 여름, 행주 대첩은 1593년 초에 일어났어요.',
+  why:'한산도(1592), 행주(1593), 명량(1597), 노량(1598) 순서예요. 수군, 관군, 의병이 힘을 모아 나라를 지켰어요.'},
+ {id:'d4',long:1,art:'crane',name:'거중기',type:'sort',
+  info:'도르래로 무거운 돌을 들어 올리는 기구예요. 실학자 정약용이 만들어 수원 화성을 지을 때 썼어요. <b>영조</b>는 붕당의 다툼을 줄이는 탕평책을 펴고 세금을 줄였어요. 손자 <b>정조</b>는 탕평책을 이어받고, 학문 기관과 새로운 성을 세웠어요. <b>정약용</b>은 정조가 아낀 학자예요.',
+  ask:'한 일을 알맞은 인물로 나누세요.',bins:['영조','정조','정약용'],
+  items:[['탕평비를 세워 붕당의 다툼을 줄이려 했어요',0],['군대에 가는 대신 내는 옷감을 두 필에서 한 필로 줄였어요',0],['규장각을 두고 젊은 인재를 길렀어요',1],['수원 화성을 세워 새로운 도시를 만들었어요',1],['거중기를 만들어 공사 기간을 줄였어요',2],['관리의 바른 자세를 담은 『목민심서』를 썼어요',2]],
+  hint:'규장각은 책을 모으고 학문을 연구하던 기관이에요. 옷감을 줄인 것은 백성의 세금을 줄인 거예요.',
+  why:'영조와 정조는 백성의 생활을 살피는 정치를 했고, 실학자들은 생활에 도움이 되는 학문을 연구했어요.'}]},
+
+{name:'개항기와 일제강점기',key:'만세 열쇠',wall:'#5c3850',word:'대한독립',
+ hello:'나라의 문이 열리고, 빼앗긴 나라를 되찾으려 애쓴 분들의 방이야. 조용히, 고마운 마음으로 둘러보자.',
+ riddle:'1919년 3월 1일, 거리로 나온 사람들이 태극기를 흔들며 ‘○○○○ 만세!’를 외쳤어요. 빈칸에 들어갈 네 글자를 완성하세요.',
+ sum:'조선은 개항한 뒤 대한 제국으로 이름을 바꾸고 근대 국가를 만들려 했지만, 1910년 일제에 나라를 빼앗겼어요. 우리 겨레는 나라 안팎에서 끝까지 독립운동을 이어 갔어요.',
+ ex:[
+ {id:'e1',art:'stone',name:'척화비',type:'order',
+  info:'서양과 친하게 지내면 안 된다는 뜻을 새긴 비석이에요. 흥선 대원군은 <b>프랑스</b>에 이어 <b>미국</b>의 군대를 물리친 뒤 전국에 척화비를 세웠어요. 하지만 몇 년 뒤 조선은 일본과 조약을 맺고 나라의 문을 열었어요. 그 뒤 나라를 바꾸려는 움직임이 이어졌어요.',
+  ask:'일어난 순서대로 누르세요.',
+  items:['병인양요: 프랑스 군대가 강화도에 쳐들어왔어요','신미양요: 미국 군대가 강화도에 쳐들어왔어요','강화도 조약: 일본과 불평등한 조약을 맺고 개항했어요','갑신정변: 김옥균 등이 새 정부를 세우려 했지만 3일 만에 실패했어요','동학 농민 운동: 전봉준과 농민들이 잘못된 정치를 바로잡으려 일어났어요'],
+  hint:'갑신정변은 1884년, 동학 농민 운동은 1894년에 일어났어요.',
+  why:'병인양요(1866), 신미양요(1871), 강화도 조약(1876), 갑신정변(1884), 동학 농민 운동(1894) 순서예요.'},
+ {id:'e2',long:1,art:'news',name:'독립신문',type:'blank',
+  info:'1896년 서재필이 만든 신문이에요. 누구나 쉽게 읽도록 <b>한글</b>로 썼고, 외국인을 위해 영문판도 함께 냈어요. 사람들은 신문을 읽으며 나라 안팎의 소식과 자주독립의 중요함을 알게 되었어요.',
+  ask:'나라를 지키려던 노력을 완성하세요.',
+  text:'1895년 일본은 궁궐에 쳐들어와 [명성황후]의 목숨을 빼앗았어요. 위협을 느낀 고종은 [러시아] 공사관으로 몸을 피했어요. 이때 서재필은 [독립신문]을 만들고, 사람들과 함께 [독립 협회]를 세웠어요. 궁으로 돌아온 고종은 1897년 나라 이름을 [대한 제국]으로 바꾸고 황제가 되었어요. 이듬해 종로에서는 누구나 나랏일에 의견을 말하는 [만민 공동회]가 열렸어요.',
+  extra:['척화비','고조선'],hint:'‘만민 공동회’는 모든 백성이 함께하는 모임이라는 뜻이에요. 황제가 다스리는 나라를 제국이라고 해요.',
+  why:'대한 제국은 자주독립 국가임을 세계에 알리고, 학교와 공장을 세우며 근대 국가가 되려고 노력했어요.'},
+ {id:'e3',art:'scroll',name:'안중근 의사의 글씨',type:'match',
+  info:'안중근 의사가 감옥에서 남긴 글씨에는 이름 대신 <b>손도장</b>이 찍혀 있어요. 독립을 다짐하며 약손가락 한 마디를 잘랐기 때문이에요. 1910년 나라를 빼앗긴 뒤에도 독립운동은 이어졌어요. <b>홍범도</b>는 만주에서 독립군을 이끌었고, <b>김구</b>는 대한민국 임시 정부를 이끌었어요.',
+  ask:'독립운동가와 한 일을 짝지으세요.',
+  pairs:[['하얼빈역에서 침략에 앞장선 이토 히로부미를 처단했다.','안중근'],['고향인 천안 아우내 장터에서 만세 운동을 이끌었다.','유관순'],['봉오동 전투에서 독립군을 이끌고 일본군을 물리쳤다.','홍범도'],['한인 애국단을 만들고 임시 정부를 이끌었다.','김구'],['상하이 훙커우 공원에서 일본군 장군들에게 폭탄을 던졌다.','윤봉길']],
+  hint:'윤봉길은 김구가 만든 한인 애국단의 단원이었어요. 유관순은 만세 운동을 이끈 학생이에요.',
+  why:'독립운동가들은 만세 운동, 의거, 전투 등 여러 방법으로 나라를 되찾으려 했어요.'},
+ {id:'e4',art:'letter',name:'비밀 편지',type:'cipher',
+  info:'1919년 3월 1일, 학생과 시민들이 탑골 공원에서 독립 선언서를 읽고 만세를 외쳤어요. 만세 운동은 전국으로 퍼졌고, 독립운동을 하나로 모을 정부가 중국에 세워졌어요. 이 정부는 <b>비밀 연락망</b>으로 국내와 소식을 주고받고 독립 자금을 모았어요.',
+  ask:'암호를 풀어 독립운동가가 가야 할 곳을 알아내세요. 앞 숫자는 가로줄, 뒤 숫자는 세로줄이에요.',
+  grid:['대시하만조','상독로부국','선이경임봉','정립세군화','자창운평동'],answer:'상하이임시정부로',
+  hint:'2-1은 두 번째 가로줄의 첫 번째 글자예요. 첫 글자는 ‘상’이에요.',
+  why:'1919년 중국 상하이에 대한민국 임시 정부가 세워졌어요. 임시 정부는 뒷날 한국광복군도 만들었어요.'}]},
+
+{name:'광복과 6·25전쟁',key:'비둘기 열쇠',wall:'#33607a',word:'평화통일',
+ hello:'드디어 마지막 전시관이야. 광복의 기쁨과 전쟁의 아픔이 함께 있는 방이지. 열쇠가 하나만 더 있으면 나갈 수 있어!',
+ riddle:'전쟁을 겪은 우리 겨레의 소원이에요. 싸우지 않고 남과 북이 다시 하나가 되는 것을 뜻하는 네 글자를 완성하세요.',
+ sum:'1945년 광복을 맞고 1948년 대한민국 정부를 세웠지만, 1950년 6·25전쟁이 일어났어요. 전쟁은 멈추었지만 남과 북은 지금도 나뉘어 있어요.',
+ ex:[
+ {id:'f1',art:'radio',name:'낡은 라디오',type:'order',
+  info:'1945년 8월 15일, 라디오에서 일본 왕의 항복 소식이 흘러나왔어요. 끈질긴 독립운동과 연합국의 승리로 <b>광복</b>을 맞은 거예요. 하지만 38도선을 경계로 나라가 나뉘었고, 남과 북은 통일 정부를 세우지 못했어요. 남한에서는 선거로 국회를 만들고, 헌법과 정부를 차례로 만들었어요.',
+  ask:'광복부터 정부 수립까지 순서대로 누르세요.',
+  items:['일본이 항복하고 우리나라가 광복을 맞았어요','38도선 남쪽에 미군, 북쪽에 소련군이 머물렀어요','모스크바 회의 소식에 신탁 통치를 두고 의견이 갈렸어요','5월 10일, 남한에서 국회의원을 뽑는 총선거를 했어요','7월 17일, 제헌 국회가 헌법을 만들어 널리 알렸어요','8월 15일, 대한민국 정부 수립을 선포했어요'],
+  hint:'모스크바 회의는 1945년 12월, 총선거는 1948년이에요. 국회의원이 있어야 헌법을 만들 수 있어요.',
+  why:'1945년 광복에서 1948년 대한민국 정부 수립까지 3년이 걸렸어요. 7월 17일은 제헌절이에요.'},
+ {id:'f2',long:1,art:'ballot',name:'첫 투표함',type:'blank',
+  info:'1948년 5월 10일 선거에서는 21세 이상이면 남자와 여자, 부자와 가난한 사람 모두 똑같이 한 표씩 투표했어요. 김구는 남한만의 선거가 나라를 둘로 나눌 것이라며 반대하고, 통일 정부를 세우려고 노력했어요.',
+  ask:'대한민국 정부가 세워진 이야기를 완성하세요.',
+  text:'1948년 5월 10일, 우리나라 최초의 민주적인 [총선거]가 열렸어요. 이때 뽑힌 [국회의원]들은 헌법을 만들었어요. 헌법에는 ‘대한민국은 [민주 공화국]이다’, ‘대한민국의 주권은 [국민]에게 있다’는 내용을 담았어요. 국회는 첫 번째 대통령으로 [이승만]을 뽑았고, 8월 15일 대한민국 정부가 세워졌어요.',
+  extra:['황제','김구'],hint:'‘주권’은 나라의 주인으로서 가지는 권리예요. 민주주의 나라의 주인은 누구일까요?',
+  why:'대한민국은 국민이 주인인 민주 공화국으로 출발했어요. 지금 헌법 제1조에도 같은 내용이 있어요.'},
+ {id:'f3',art:'steel',name:'녹슨 철모',type:'order',pic:'war',
+  info:'1950년 6월 25일 새벽, 북한군이 쳐들어와 전쟁이 시작되었어요. 유엔은 군대를 보내 대한민국을 도왔고, 중국은 북한을 도왔어요. 밀고 밀리는 싸움이 3년 동안 이어지다 1953년 7월 27일 <b>정전 협정</b>을 맺었어요. 지도에서 붉은색은 북한군과 중국군, 푸른색은 국군과 유엔군이 있던 곳이에요.',
+  ask:'전쟁이 진행된 순서대로 지도를 누르세요.',
+  items:['북한군이 38도선을 넘어 쳐들어왔어요','국군과 유엔군이 낙동강을 지키며 버텼어요','인천 상륙 작전 뒤 압록강 가까이까지 올라갔어요','중국군이 들어와 서울을 다시 내주고 밀려났어요','밀고 밀리던 끝에 휴전선이 그어졌어요'],
+  hint:'인천 상륙 작전은 낙동강까지 밀린 전쟁의 흐름을 뒤집은 작전이에요. 중국군은 그 뒤에 들어왔어요.',
+  why:'북한군의 남침, 낙동강 방어, 인천 상륙 작전, 중국군의 개입, 정전 협정 순서예요.'},
+ {id:'f4',art:'photo',name:'헤어진 가족사진',type:'multi',
+  info:'전쟁 중에 많은 사람이 살던 곳을 떠나 피란길에 올랐어요. 피란지에서도 천막을 치고 학교를 열어 공부를 이어 갔어요. 1953년에 맺은 것은 전쟁을 <b>잠시 멈추자는</b> 약속이에요. 1983년에는 헤어진 가족을 찾는 텔레비전 방송이 138일 동안 이어졌고, 만 명이 넘는 이산가족이 다시 만났어요.',
+  ask:'6·25전쟁이 남긴 결과 4가지를 모두 고르세요.',
+  items:[['군인뿐 아니라 많은 민간인이 죽거나 다쳤어요',1],['가족과 헤어진 이산가족이 많이 생겼어요',1],['부모를 잃은 전쟁고아가 생겼어요',1],['집, 학교, 공장, 다리와 문화유산이 파괴되었어요',1],['남과 북이 하나의 나라로 통일되었어요',0],['평화 조약을 맺어 전쟁이 완전히 끝났어요',0],['헤어진 가족이 모두 바로 다시 만났어요',0]],
+  hint:'‘정전’은 전쟁을 멈춘다는 뜻이에요. 지금 남과 북의 모습을 떠올려 보세요.',
+  why:'전쟁은 사람과 땅에 큰 상처를 남겼어요. 정전 협정은 전쟁을 멈춘 것이고, 아직 완전히 끝난 것은 아니에요.'}]}
+];
+const GATE={id:'gate',art:'gate',name:'박물관 출구',type:'match',
+ info:'출구 문에 열쇠 구멍이 여섯 개 있어요. 구멍 위에는 시대를 알려 주는 글이 적혀 있어요. 지금까지 둘러본 전시관을 떠올리며 <b>시대에 맞는 열쇠</b>를 꽂으면 문이 열려요.',
+ ask:'여섯 열쇠를 알맞은 구멍에 꽂으세요.',
+ pairs:[['돌을 깨뜨려 도구를 만들던 사람들이 농사를 짓게 되고, 마침내 우리 역사 최초의 나라가 세워졌다.',0],['세 나라가 한강 유역을 두고 겨루다가, 경주에 도읍을 둔 나라가 통일을 이루었다.',1],['개경을 도읍으로 삼고, 벽란도에서 송과 아라비아 상인까지 만나 무역을 했다.',2],['한양을 도읍으로 삼아 유교의 가르침으로 나라를 다스렸다.',3],['나라의 문을 연 뒤 새로운 나라를 만들려 애썼지만 일제에 나라를 빼앗겼고, 온 겨레가 되찾으려 싸웠다.',4],['38도선이 그어지고, 같은 겨레끼리 총을 겨누는 아픔을 겪었다.',5]].map(([a,b])=>[a,HALLS[b].key]),
+ hint:'돌도끼, 금관, 청자, 한글, 만세, 비둘기! 열쇠 이름과 각 전시관의 이야기를 이어서 생각해 보세요.',
+ why:'여섯 시대를 모두 제자리에 놓았어요. 문이 열립니다!'};
+/* ═════════ 문제 자료 끝 ═════════ */
+/* 한반도 윤곽: Natural Earth(퍼블릭 도메인) 자료를 단순하게 만든 것 */
+const LAND='M147.6 193.0L156.3 212.9L169.6 230.8L169.9 233.5L178.0 246.7L181.3 255.5L180.6 257.3L182.5 268.8L180.9 273.3L181.5 281.7L179.8 285.1L179.7 289.9L181.2 294.1L179.6 296.3L181.8 298.3L185.1 294.7L186.2 297.4L184.5 300.5L181.6 312.5L182.0 317.5L180.6 319.1L179.8 316.8L179.1 317.5L179.9 319.0L178.9 319.9L179.0 323.8L176.1 325.3L173.7 331.8L171.4 332.0L170.8 334.3L169.6 333.1L168.3 335.6L167.5 335.0L167.7 336.2L166.3 336.0L166.3 332.5L165.1 334.7L164.6 333.1L163.9 334.8L161.1 334.7L160.7 333.6L160.1 334.8L158.1 334.2L158.0 332.3L157.6 333.4L155.5 332.3L155.1 329.4L154.3 330.9L156.7 335.5L151.2 334.0L147.8 337.5L151.4 336.0L151.5 338.1L149.3 338.7L149.7 342.4L151.0 342.4L149.8 344.3L148.1 344.4L149.2 343.5L146.8 343.1L146.7 340.1L145.6 341.7L143.2 340.5L142.6 342.4L138.0 340.9L138.3 334.7L136.1 336.7L136.7 338.1L134.6 338.8L133.7 337.2L132.6 340.1L128.4 339.7L127.3 338.4L125.4 341.7L122.8 340.6L124.9 345.4L129.0 344.0L127.9 349.0L125.2 348.8L124.2 350.1L124.8 353.3L122.3 351.5L123.0 348.1L120.8 342.3L119.8 344.4L116.0 345.0L118.0 346.0L115.8 347.6L117.1 347.7L117.4 350.0L120.5 354.4L115.6 354.6L115.8 355.8L118.4 356.4L114.9 359.0L115.3 360.2L111.6 356.1L110.2 357.5L108.5 356.4L110.8 352.7L110.7 355.0L112.9 354.0L112.2 351.2L113.2 349.8L114.4 351.9L115.8 350.1L115.0 348.3L113.8 349.2L112.4 347.3L110.8 350.4L108.9 350.5L104.9 353.5L101.4 361.3L98.6 360.0L98.4 355.2L97.5 354.6L97.2 357.1L96.2 357.4L97.1 358.8L95.4 360.0L95.9 360.7L93.0 362.2L92.1 366.0L89.5 366.2L89.7 364.4L88.1 364.0L89.4 361.4L87.8 359.1L88.5 357.7L90.2 357.5L89.3 356.7L90.0 355.5L85.4 356.7L83.9 354.6L82.3 354.4L83.2 353.6L81.5 352.3L82.1 348.3L83.1 348.1L84.3 350.1L84.7 353.6L87.7 354.6L86.2 351.9L85.2 352.5L84.9 349.6L87.2 349.8L87.3 351.2L89.9 353.1L89.8 351.9L92.7 352.8L88.5 349.0L84.5 348.0L87.5 346.9L89.9 348.1L90.2 346.2L94.0 345.6L91.2 345.1L91.0 341.9L89.3 346.7L88.3 345.4L84.8 346.4L86.4 342.4L85.6 340.0L86.8 338.8L84.7 339.2L84.5 340.9L83.0 340.5L82.6 339.1L84.0 339.1L84.6 336.5L82.6 334.4L82.1 335.9L81.1 333.1L82.1 332.4L83.0 333.4L83.8 331.7L83.9 334.2L86.0 335.5L86.4 337.2L87.3 334.0L84.7 331.1L84.5 328.4L82.8 328.7L84.9 327.9L84.3 327.6L86.0 323.2L87.5 324.2L86.2 322.2L88.6 317.0L93.3 315.1L94.9 316.6L93.7 314.2L89.3 314.9L87.7 313.9L87.8 312.4L91.9 309.4L93.9 306.3L96.2 306.3L97.6 307.6L98.0 306.3L95.3 304.0L99.5 302.3L98.6 301.5L92.3 302.4L92.2 300.7L89.6 300.4L89.5 299.2L96.5 298.4L100.5 295.5L94.9 298.0L91.6 292.8L89.7 291.9L88.6 292.8L89.8 291.1L92.1 291.1L89.9 289.2L91.4 286.2L89.3 285.1L91.4 283.9L88.8 282.4L88.8 281.2L92.5 279.0L88.7 280.1L88.2 278.1L89.3 276.8L87.9 276.4L87.4 274.2L89.5 273.0L88.3 272.0L89.0 271.2L88.0 270.5L88.8 269.2L88.1 268.1L86.9 269.3L86.4 273.7L84.6 272.8L84.9 269.9L83.8 268.4L82.6 270.0L83.8 273.6L82.3 274.7L81.6 269.2L78.7 271.1L78.0 269.9L79.7 268.9L78.0 267.6L77.2 269.9L77.1 267.6L78.2 265.3L78.9 266.8L79.7 266.8L79.2 265.7L80.4 265.8L79.3 265.1L79.2 262.6L80.4 261.8L80.3 263.1L81.8 263.0L82.0 259.5L82.8 259.3L83.2 262.7L81.9 265.5L82.2 266.4L84.3 266.4L83.4 264.1L85.8 263.7L84.9 262.9L86.3 261.1L84.1 259.8L84.9 259.0L83.6 258.5L84.1 258.0L87.1 257.8L86.6 259.5L88.1 260.5L88.3 264.3L89.4 260.1L91.4 262.1L88.6 258.1L91.1 258.9L88.8 255.8L92.8 258.2L92.9 261.6L94.5 258.2L98.1 259.8L97.6 262.4L99.2 261.6L99.8 267.8L100.3 264.9L101.5 265.1L100.1 263.2L104.2 261.3L104.3 259.3L105.9 258.2L104.0 258.8L103.5 260.7L101.8 260.8L99.0 257.9L101.7 257.4L101.2 254.2L100.1 256.4L96.9 256.0L97.1 253.3L100.3 252.0L100.3 250.8L99.2 251.6L98.3 250.6L94.8 253.0L95.4 251.4L94.0 250.9L95.7 249.5L93.8 247.8L97.2 247.8L97.6 249.2L98.9 247.0L100.5 247.3L94.8 244.7L95.6 242.6L92.4 242.8L93.2 241.4L91.7 239.1L93.3 237.8L92.0 237.7L89.8 227.8L93.4 227.4L93.9 231.1L96.9 232.5L94.5 230.6L95.2 224.8L91.2 226.9L85.7 222.5L78.0 224.8L78.1 228.4L76.5 228.4L74.8 223.2L73.5 223.8L71.8 221.5L72.6 225.1L70.5 224.2L66.9 219.9L66.7 218.3L60.3 216.7L60.3 218.3L62.8 218.9L62.9 219.9L64.2 219.9L63.5 221.0L64.9 221.0L63.2 222.0L61.4 221.0L61.1 227.4L59.5 226.5L58.2 227.1L58.2 226.2L56.5 228.7L53.6 229.3L52.5 231.0L52.9 227.6L55.5 227.0L53.8 226.2L58.0 225.3L58.2 224.3L56.6 223.7L57.6 222.2L54.9 221.5L53.6 222.3L55.5 224.3L52.5 223.4L53.4 224.3L51.2 225.6L49.1 225.1L51.2 222.9L49.8 220.7L47.0 223.3L41.9 221.8L41.9 220.4L40.9 221.0L43.5 218.9L46.7 219.5L47.4 218.8L45.1 217.9L44.9 216.6L47.8 216.0L49.3 217.2L49.9 214.9L45.9 214.1L41.9 215.5L38.0 212.7L35.0 214.1L31.0 213.0L35.9 210.6L36.9 208.9L39.0 210.4L41.3 208.9L37.5 207.7L37.7 204.2L42.0 198.1L41.0 194.3L45.6 194.8L45.4 191.4L46.5 192.7L47.2 191.2L51.0 191.7L56.1 189.7L57.9 191.9L58.7 190.8L60.0 192.3L62.2 192.7L56.6 188.9L55.7 186.9L54.8 188.8L51.0 188.6L51.2 189.7L50.3 189.9L49.2 188.9L50.0 187.8L49.1 186.2L48.4 188.4L47.5 188.5L45.8 185.8L47.8 178.5L50.1 174.8L52.0 174.7L50.4 174.4L50.6 171.9L52.4 171.2L52.4 169.5L54.5 169.4L54.0 168.1L55.5 165.6L54.3 163.4L56.0 162.6L52.8 162.1L53.6 160.4L52.4 160.6L52.4 159.6L55.4 156.1L55.5 154.6L50.6 157.1L48.2 155.1L48.6 154.4L45.2 155.4L44.5 153.9L38.4 151.5L37.7 149.8L34.3 148.4L33.5 146.7L33.4 152.2L29.7 154.1L30.4 150.1L28.4 149.0L27.7 145.4L23.2 145.0L20.1 141.5L21.6 140.4L22.8 136.9L25.7 137.1L22.3 136.1L21.6 134.1L28.0 127.9L32.5 125.6L33.3 123.2L38.2 118.6L39.4 119.8L42.8 119.6L42.3 116.6L50.8 112.1L54.5 112.8L56.6 109.2L58.7 109.0L59.5 106.6L60.8 107.6L63.0 107.2L61.8 105.6L65.5 102.6L67.5 103.2L69.4 102.1L71.0 102.9L73.3 102.0L72.5 101.5L76.3 97.6L77.0 95.0L81.3 92.3L87.0 84.1L89.5 83.9L88.8 80.6L91.4 75.0L91.0 73.4L92.5 71.4L95.9 69.9L94.5 68.6L97.9 70.1L102.3 65.9L102.9 67.4L105.9 68.7L107.0 70.7L106.4 72.3L110.2 74.6L107.9 76.5L108.8 77.1L110.2 77.3L111.0 76.1L113.4 76.8L113.1 77.8L114.2 78.2L121.7 78.4L122.2 79.7L124.7 80.8L131.3 80.7L133.1 79.3L135.3 80.0L136.1 79.2L136.6 81.5L137.7 81.1L138.2 82.4L140.7 83.0L145.6 74.7L137.6 63.4L137.1 58.2L144.3 56.7L151.9 58.2L158.8 56.1L164.6 57.0L169.6 51.8L171.0 52.3L174.2 49.2L173.3 47.8L174.8 46.1L173.7 45.3L175.0 45.1L175.3 42.8L178.7 41.2L178.3 40.2L181.3 40.3L184.5 43.2L186.3 40.1L189.8 40.3L191.6 33.7L190.9 32.9L192.4 30.9L191.6 28.1L194.4 19.5L196.1 18.9L195.3 18.1L196.3 17.7L199.0 19.5L203.0 18.7L202.3 21.2L206.7 21.9L207.4 29.7L212.6 34.0L213.4 36.0L213.8 34.0L215.4 34.0L217.3 40.1L219.5 42.0L220.0 45.1L221.2 46.2L217.9 47.5L217.9 46.1L215.2 44.5L213.5 45.6L211.9 45.0L211.8 48.3L210.7 47.8L208.9 50.7L208.4 48.5L205.4 51.1L205.4 53.9L204.4 54.9L201.5 54.9L200.2 58.2L199.5 57.4L198.5 58.7L199.2 59.5L198.0 62.0L195.9 61.8L194.4 67.4L192.1 67.6L189.3 72.0L188.1 76.0L188.4 79.4L193.0 83.0L190.0 93.1L190.6 98.8L191.7 100.2L190.2 104.6L185.6 104.4L185.0 105.6L178.7 108.2L177.2 111.1L176.2 109.6L174.9 109.8L173.0 115.3L170.0 119.1L166.9 119.6L163.2 123.2L156.2 125.5L155.5 127.1L156.8 127.7L157.0 130.0L147.6 134.1L146.4 136.9L144.4 134.9L143.5 136.8L141.0 137.3L136.3 136.2L134.2 139.0L133.2 138.6L132.1 142.3L129.2 142.6L129.5 143.4L126.5 144.1L125.4 145.7L124.2 144.8L120.3 149.7L120.7 152.0L122.7 154.2L120.9 157.6L122.3 165.4L121.0 165.4L121.7 163.1L120.1 160.6L116.5 162.9L119.4 164.1L116.9 164.4L116.9 169.9L118.9 171.4L120.0 170.2L121.4 172.1L128.5 173.3L136.6 183.7L139.0 184.3L142.7 188.9L145.0 187.8L147.5 190.8L147.6 193.0ZM85.8 279.7L86.6 281.7L84.5 281.5L84.9 280.1L83.8 280.5L84.5 279.0L83.4 279.2L83.0 274.7L84.4 273.6L84.8 274.3L85.8 279.7ZM102.9 398.9L99.6 405.6L90.8 408.7L83.6 408.5L81.5 410.1L78.1 406.0L82.8 399.4L88.3 397.2L98.0 395.4L101.4 397.2L102.4 399.4L102.9 398.9ZM110.0 358.7L111.9 358.8L112.2 360.2L109.0 361.0L108.1 359.4L110.0 358.7ZM85.1 358.1L83.9 361.7L82.8 361.0L79.6 363.7L77.6 363.8L77.9 362.5L76.3 361.9L78.5 359.4L80.2 356.9L81.5 357.1L80.9 355.0L83.2 356.7L84.0 356.1L85.1 358.1ZM129.2 350.6L130.3 352.7L129.8 354.8L127.8 353.5L127.9 352.3L128.6 349.5L129.6 349.4L129.2 350.6ZM138.3 345.4L137.8 350.1L135.3 350.0L134.1 347.3L132.7 349.5L131.6 347.6L130.7 343.2L133.1 340.4L134.2 341.5L133.1 343.2L133.5 344.6L134.9 345.7L138.3 345.4ZM159.7 343.2L158.8 344.3L159.5 346.4L157.7 345.6L156.8 347.7L157.4 349.0L154.5 349.8L155.5 349.0L155.2 347.3L154.2 347.9L153.7 346.7L155.2 344.6L152.8 345.6L151.7 342.8L154.2 341.6L156.4 342.4L155.3 339.8L157.9 338.6L158.2 336.7L159.3 340.6L158.6 342.9L159.7 343.2ZM90.8 237.4L91.4 238.4L87.0 241.2L85.6 240.2L84.6 240.3L84.4 239.1L88.0 238.0L89.3 236.6L90.8 237.4ZM227.6 236.2L227.3 239.5L225.2 239.1L224.7 237.1L227.6 236.2ZM89.0 234.1L86.0 233.9L84.7 232.8L86.2 231.9L84.6 228.9L85.2 226.0L86.4 225.0L89.4 227.3L90.2 232.8L89.0 234.1ZM33.1 218.8L33.0 220.1L31.4 219.9L32.1 220.6L30.4 221.0L29.3 220.2L29.7 218.8L33.1 218.8ZM138.4 344.2L135.2 344.2L136.1 341.5L136.8 341.8L136.5 343.2L137.5 342.3L138.4 344.2ZM97.1 365.6L97.3 366.4L96.1 366.4L93.9 365.0L93.2 363.1L94.7 361.9L97.1 365.6ZM39.2 153.8L39.4 156.0L35.8 158.2L36.6 156.5L37.7 153.5L39.2 153.8Z',MDL='M94.1 224.9L94.0 220.5L97.1 218.9L105.4 207.8L111.6 205.5L116.5 205.3L119.4 206.2L128.3 205.0L129.8 206.2L139.5 205.1L143.9 201.0L145.0 198.6L145.0 194.6L147.6 193.0';
+/* ───────── 그림 ───────── */
+const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,R=(x,y,w,h,f,r=0,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${r}" ${e}/>`,C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,E=(x,y,a,b,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+const L=(d,s,w=3,e='')=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const T=(x,y,t,s,f,e='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="middle" font-family="Hahmlet,serif" font-weight="900" ${e}>${t}</text>`;
+const paper=(x,y,w,h)=>R(x-6,y-7,w+12,9,'#5b3a22',4)+R(x,y,w,h,'#f3e6c4')+R(x+w-9,y,9,h,'#dfcb9b')+R(x-6,y+h-2,w+12,9,'#5b3a22',4);
+const ART={
+axe:P('M80 10Q104 22 112 62T122 118Q112 150 80 150T38 118Q42 88 50 60T80 10Z','#a89a86')+P('M80 10Q104 22 112 62T122 118Q112 150 80 150Q92 110 86 74Z','#7e705e')+P('M80 10L86 74L58 62ZM86 74L58 62L46 112L82 124ZM46 112L82 124L62 146Q42 134 46 112Z','#c3b6a2','opacity=".75"')+L('M86 74L112 66M82 124L116 116M58 62L80 14','#5f5344',2),
+pot:P('M28 24H132Q136 90 80 152Q24 90 28 24Z','#b9774a')+P('M98 24H132Q136 90 80 152Q108 90 98 24Z','#935733')+E(80,24,52,10,'#5f3520')+[40,52,64,76].map((y,i)=>L(Array.from({length:9},(_,j)=>`M${32+j*11+i*1.5} ${y}l${i%2?6:-1} 7`).join(''),'#6b3c22',2)).join('')+[92,104,116,128].map((y,i)=>L(`M${40+i*8} ${y}l${80-i*16} 0`,'#6b3c22',2,'stroke-dasharray="6 5"')).join(''),
+dolmen:P('M34 78L56 76L60 150H28Z','#8f8a7e')+P('M104 76L126 78L134 150H98Z','#75705f')+P('M4 60Q10 44 60 42T150 50Q162 62 150 76L20 82Q2 76 4 60Z','#b5afa0')+P('M4 60Q2 76 20 82L150 76Q160 66 154 56Q90 72 4 60Z','#8a8475')+L('M40 52l24 -2M96 54l26 2','#d8d3c6',3),
+dagger:P('M80 4Q88 22 92 40Q112 50 96 70Q112 84 90 106L86 112H74L70 106Q48 84 64 70Q48 50 68 40Q72 22 80 4Z','#5f9484')+P('M80 4Q88 22 92 40Q112 50 96 70Q112 84 90 106L86 112H80Z','#3f6f62')+R(77,16,6,98,'#a5cdbd',3)+R(72,112,16,24,'#6d5030',3)+R(58,134,44,14,'#8a663b',5),
+stele:P('M50 12L104 6L116 150H40Z','#7f8a84')+P('M104 6L116 150H96L90 8Z','#5e6964')+Array.from({length:4},(_,i)=>L(`M${56+i*10} 26v108`,'#c3ccc5',3,'stroke-dasharray="5 6"')).join('')+R(24,144,110,10,'#4c5551',2),
+mapfr:R(6,14,148,130,'#6b4425',4)+R(16,24,128,110,'#ecd9a6')+`<g transform="translate(46 27) scale(.255)">${P(LAND,'#7c9a6a','stroke="#4d6a45" stroke-width="5"')}</g>`+L('M26 40q8 -6 16 0t16 0M112 60q7 -6 14 0t14 0M22 100q7 -6 14 0','#7ba3a6',2.5),
+crown:R(28,112,104,30,'#e3b02f',3)+R(28,134,104,8,'#a97c14')+[50,80,110].map(x=>L(`M${x} 112V26M${x-14} 88V68H${x+14}V88M${x-14} 62V42H${x+14}V62`,'#e3b02f',6)+C(x,20,7,'#f7d775')).join('')+L('M34 112Q14 70 22 34M26 78L10 62M126 112Q146 70 138 34M134 78L150 62','#c8951f',5)+[40,60,80,100,120].map(x=>C(x,122,5,'#2f8a6a')).join('')+L('M36 142v14M124 142v14','#e3b02f',4),
+pagoda:R(20,136,120,16,'#8d8d84',1)+R(32,122,96,14,'#a9a99f')+[[94,46,28],[64,38,24],[38,30,20]].map(([y,w,h])=>R(80-w*.72,y,w*1.44,h,'#c4c4b8')+R(80+w*.3,y,w*.42,h,'#9c9c90')+P(`M${80-w-8} ${y+2}L${80-w} ${y-8}H${80+w}L${80+w+8} ${y+2}Z`,'#dcdcd0')+R(80-w-8,y+2,w*2+16,4,'#87877c')).join('')+R(77,4,6,30,'#6a6a60')+R(66,24,28,8,'#a9a99f'),
+king:R(18,8,124,144,'#7a5228',4)+R(27,17,106,126,'#d9c48d')+P('M42 143Q44 98 80 96T118 143Z','#8a2f2a')+P('M80 96Q116 98 118 143H86Z','#6c1f1e')+E(80,70,20,24,'#efc9a0')+P('M56 56H104L98 34H62Z','#2a2320')+R(48,30,64,7,'#c99a35',1)+L('M52 37v12M60 37v10M100 37v10M108 37v12','#c99a35',2.5)+C(72,68,2.4,'#2a2320')+C(88,68,2.4,'#2a2320')+L('M74 80q6 4 12 0','#7a3b2a',2)+P('M70 86Q80 116 90 86Q80 92 70 86Z','#2a2320')+C(80,120,8,'#d9a93c'),
+helmet:P('M30 92Q30 30 80 26T130 92Z','#4b6270')+P('M80 26Q130 30 130 92H98Q104 50 80 26Z','#34464f')+R(76,4,8,26,'#c99a35',3)+P('M80 0Q104 6 92 24Q80 16 80 0Z','#b83a26')+R(20,86,120,12,'#c99a35',5)+P('M34 98H126L136 144Q80 156 24 144Z','#8a4a32')+[42,58,74,90,106,118].map(x=>L(`M${x} 102v38`,'#5f2f1e',2)).join('')+[60,80,100].map(x=>C(x,74,3.5,'#e3b02f')).join(''),
+blocks:[0,1,2].map(i=>{const y=112-i*36,x=[12,20,8][i];return R(x,y,132,32,'#8b5a31',2)+R(x,y+24,132,8,'#6a4020')+R(x-6,y-3,14,38,'#51301a',2)+R(x+124,y-3,14,38,'#51301a',2)+L(Array.from({length:9},(_,j)=>`M${x+20+j*12} ${y+6}v14`).join(''),'#3b210f',4,'stroke-dasharray="4 4"')}).join(''),
+book:P('M10 40Q46 26 80 42V140Q46 124 10 138Z','#f1e3bd')+P('M150 40Q114 26 80 42V140Q114 124 150 138Z','#ddca9a')+P('M10 138Q46 124 80 140Q114 124 150 138V146Q114 132 80 148Q46 132 10 146Z','#3b5a78')+[24,36,48,60].map(x=>L(`M${x} 48V${118}`,'#3b3227',3.4,'stroke-dasharray="6 5"')).join('')+[100,112,124,136].map(x=>L(`M${x} 48V118`,'#3b3227',3.4,'stroke-dasharray="6 5"')).join('')+R(56,4,20,20,'#8a8f8e',2)+T(66,20,'直',14,'#2b2f2e')+R(84,8,20,20,'#8a8f8e',2)+T(94,24,'指',14,'#2b2f2e'),
+sundial:P('M12 62Q14 128 80 130T148 62Z','#4c5a58')+P('M80 130Q146 128 148 62H112Q112 112 80 130Z','#354140')+E(80,62,68,20,'#7c8d88')+E(80,65,58,15,'#28403f')+[0,1,2,3,4].map(i=>L(`M${36+i*22} 54Q${44+i*18} 72 ${50+i*15} 79`,'#d6c27c',1.6)).join('')+P('M80 80L112 54L84 74Z','#e3b02f')+L('M40 122L30 152M120 122L130 152M80 130V152','#354140',9),
+city:paper(20,18,120,122)+L('M34 66Q36 36 80 34T126 66Q130 112 80 122T34 66','#59524a',4,'stroke-dasharray="7 3"')+P('M36 46L52 28L64 44L82 22L98 42L112 30L124 48Z','#7f9a78')+[[80,34],[32,80],[128,80],[80,122]].map(([x,y])=>P(`M${x-11} ${y}L${x-7} ${y-9}H${x+7}L${x+11} ${y}Z`,'#2f3f45')+R(x-7,y,14,8,'#b83a26')).join('')+R(66,58,28,14,'#b83a26')+P('M60 58L68 48H92L100 58Z','#2f3f45')+L('M80 74V114','#a98f5c',3),
+turtle:P('M20 104H140Q132 142 80 142T20 104Z','#7a4d28')+P('M80 142Q132 142 140 104H92Z','#5c3718')+P('M22 104Q28 56 80 54T140 104Z','#4d6b4c')+P('M80 54Q136 56 140 104H104Q106 72 80 54Z','#36503a')+[[44,88],[62,74],[80,68],[98,74],[116,88],[62,94],[80,88],[98,94]].map(([x,y])=>P(`M${x-3} ${y}L${x} ${y-13}L${x+3} ${y}Z`,'#d7dcd3')).join('')+P('M24 100Q6 100 8 74Q2 62 14 56Q30 52 32 66L22 72Q30 84 34 92Z','#d39b2f')+C(18,62,2.6,'#26180a')+L('M8 68l-8 4','#b83a26',4)+[48,66,84,102,120].map(x=>C(x,114,4.5,'#26180a')+L(`M${x} 126l-10 22`,'#a87642',4)).join('')+P('M0 146q10 -8 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0v12H0Z','#4c93a5'),
+crane:L('M34 150L46 14M126 150L114 14M24 150H136','#8a5a31',8)+R(36,10,88,10,'#a8713f',2)+R(38,48,84,8,'#a8713f',2)+[56,72,88,104].map(x=>C(x,30,7,'#4b5a5e')+C(x,30,2.5,'#c9d3d2')+C(x,74,7,'#4b5a5e')+C(x,74,2.5,'#c9d3d2')).join('')+L('M56 37V67M72 37V67M88 37V67M104 37V67','#d8c48e',2.5)+R(50,82,60,6,'#8a5a31')+L('M58 88L50 104M102 88L110 104','#d8c48e',3)+R(42,102,76,34,'#b9b5a6',2)+R(42,124,76,12,'#8f8b7d')+R(94,102,24,34,'#8f8b7d'),
+stone:P('M46 26Q80 6 114 26V138H46Z','#99a09b')+P('M96 15Q108 19 114 26V138H98Z','#747c77')+[60,76,90].map(x=>L(`M${x} 34v92`,'#3b413e',4,'stroke-dasharray="8 6"')).join('')+R(28,136,104,18,'#5f6662',2),
+news:P('M18 18L136 10L146 146L26 152Z','#efe9d8')+P('M136 10L146 146L128 147L120 11Z','#d6ceb8')+R(104,24,24,58,'#fff',0,'stroke="#2d2a25" stroke-width="2"')+['독','립','신','문'].map((c,i)=>T(116,37+i*13.5,c,13,'#2d2a25')).join('')+[34,44,54,64,74,84,94].map(x=>L(`M${x} 26L${x+2} 78`,'#6f695d',2.4)).join('')+[36,46,56,66,76,86,96,106,116].map(x=>L(`M${x} 92L${x+3} 140`,'#6f695d',2.4)).join(''),
+scroll:R(34,4,92,8,'#5b3a22',4)+R(40,12,80,132,'#f4ecd6')+R(110,12,10,132,'#dccfae')+R(34,142,92,9,'#5b3a22',4)+L('M96 26v52M82 26v60','#23211e',7,'stroke-dasharray="12 7"')+`<g fill="#23211e"><path d="M52 118Q50 102 60 102H76Q84 104 82 120Q78 134 66 134T52 118Z"/><rect x="51" y="84" width="6" height="24" rx="3"/><rect x="59" y="92" width="6" height="16" rx="3"/><rect x="67" y="78" width="6" height="28" rx="3"/><rect x="75" y="82" width="6" height="26" rx="3"/><path d="M80 112l10 -12q5 0 4 5l-10 17Z"/></g>`,
+letter:P('M14 56L80 14L146 56V146H14Z','#c9ad76')+R(30,24,100,90,'#fbf6e6')+[38,50,62,74].map((y,i)=>T(80,y+4,['2-1 1-3','3-2 3-4','1-2 4-1','2-4 2-3'][i],12,'#3d3527')).join('')+P('M14 56L80 104L146 56V146H14Z','#dcc389')+P('M14 146L66 94L80 104L94 94L146 146Z','#c4a566')+C(80,106,12,'#b83a26')+C(80,106,6,'#8f2415'),
+radio:R(12,34,136,112,'#8a5530',12)+R(12,120,136,26,'#6b3e20',12)+R(24,48,74,66,'#d9c08a',6)+[54,64,74,84,94,104].map(y=>L(`M32 ${y}H90`,'#8f7440',3)).join('')+R(106,48,32,26,'#f4e6b8',4)+L('M112 66l14 -12','#b83a26',2.5)+C(122,94,14,'#33241a')+C(122,94,5,'#c9a45e')+L('M40 34L20 6','#5a5a55',3)+R(24,142,18,10,'#43260f',2)+R(118,142,18,10,'#43260f',2),
+ballot:P('M18 50H124V146H18Z','#c4925a')+P('M124 50L146 36V130L124 146Z','#96683a')+P('M18 50L42 36H146L124 50Z','#dcb27c')+P('M56 45L62 41H112L106 45Z','#3a2412')+P('M64 43L72 4H114L104 43Z','#fff')+T(90,30,'투표',13,'#b83a26')+R(34,76,74,36,'#f6eed9',2)+T(71,101,'투표함',19,'#2d2a25')+R(110,88,20,22,'#5b6163',3)+C(120,97,3,'#1c1f20'),
+steel:P('M18 104Q14 34 80 30T142 104Z','#6d7350')+P('M80 30Q146 34 142 104H112Q116 58 80 30Z','#4d5337')+P('M4 112Q14 94 80 94T156 112Q150 122 80 120T4 112Z','#5d6342')+L('M44 60q10 -12 22 -14','#9ba17c',5)+C(104,72,9,'#8a4a2a')+C(58,82,6,'#8a4a2a')+C(118,92,4,'#8a4a2a')+C(104,72,4,'#23170c')+L('M38 118Q44 150 80 150T122 118','#6a4a28',5),
+photo:R(8,20,144,122,'#6b4425',4)+R(18,30,124,102,'#d8c9a5')+[[42,72,13,'#6b5f4a'],[66,62,14,'#4e4536'],[102,64,14,'#5d513e'],[124,86,11,'#7a6c54']].map(([x,y,r,f])=>C(x,y,r,'#efe2c4')+P(`M${x-r-4} 132V${y+r+14}Q${x} ${y+r-6} ${x+r+4} ${y+r+14}V132Z`,f)+P(`M${x-r} ${y-2}Q${x} ${y-r*1.8} ${x+r} ${y-2}Q${x} ${y-r*.7} ${x-r} ${y-2}Z`,'#3a3226')).join('')+P('M84 18L78 50L90 76L80 104L88 144H94L87 104L97 76L85 50L91 18Z','#fff'),
+gate:P('M16 150V70Q16 12 80 10T144 70V150Z','#d8c79c')+P('M28 150V72Q30 24 80 22T132 72V150Z','#8f2a1c')+P('M80 22Q130 24 132 72V150H80Z','#74200f')+L('M80 22V150','#3c0f07',3)+[[54,64],[106,64],[54,94],[106,94],[54,124],[106,124]].map(([x,y])=>C(x,y,9,'#e8b83e')+C(x,y-2,3,'#3c0f07')+R(x-1.5,y-1,3,7,'#3c0f07')).join('')
+};
+// 돌짐승 안내자 묘묘 (무령왕릉 진묘수에서 따온 모습)
+const myo=(x=0,y=0,k=1,m='')=>`<g transform="translate(${x} ${y}) scale(${k})">${E(70,116,58,7,'#0003')}${R(26,84,20,32,'#7f8f83',7)}${R(94,84,20,32,'#6b7b70',7)}${P('M14 72Q12 34 60 32T124 62Q130 100 96 104H42Q16 104 14 72Z','#a3b3a5')}${P('M36 104Q98 106 118 52Q130 70 122 88Q114 104 96 104Z','#839386')}${R(38,88,20,30,'#94a497',7)}${R(82,88,20,30,'#839386',7)}${L('M84 60q16 -8 26 4q-10 10 -24 6M86 74q14 -2 20 6','#e7efe6',3.5)}${P('M4 52Q4 22 38 22T72 54Q72 82 38 82T4 52Z','#b6c5b7')}${P('M10 28L6 10L24 22ZM52 22L68 12L66 32Z','#94a497')}${L('M38 22V2M38 12L26 4M38 10L50 2','#6a4a34',5)}${m==='sleep'?L('M16 46q6 5 11 0M48 46q6 5 11 0','#23302c',3.5):C(22,46,5.5,'#23302c')+C(54,46,5.5,'#23302c')+C(24,44,2,'#fff')+C(56,44,2,'#fff')}${E(38,61,17,11,'#d3dfd2')}${C(32,59,2.6,'#5a6a60')}${C(44,59,2.6,'#5a6a60')}${m==='joy'?P('M28 67Q38 82 48 67Z','#b83a26'):L('M30 69q8 5 16 0','#b83a26',4)}</g>`;
+const myoS=m=>`<svg viewBox="0 0 136 126" aria-hidden="true">${myo(0,0,1,m)}</svg>`;
+const keyG=c=>C(15,12,9,c)+C(15,12,3.6,'#0c2b30')+R(12.5,20,5,34,c,2)+R(17,40,8,5,c,1)+R(17,48,6,5,c,1);
+const keyS=(on,c='#e8b83e')=>`<svg viewBox="0 0 30 56" class="${on?'on':''}" aria-hidden="true">${keyG(c)}</svg>`;
+const chest=open=>`<svg class="chest" viewBox="0 0 220 150" aria-hidden="true">${E(110,140,92,8,'#0003')}${open?P('M30 66L46 14H174L190 66Z','#5c2c1a')+P('M42 60L54 22H166L178 60Z','#2a120a')+P('M60 68L40 -10H180L160 68Z','#ffe9a0','opacity=".5"')+`<g transform="translate(96 6)">${keyG('#e8b83e')}</g>`:P('M30 68Q30 22 72 20H148Q190 22 190 68Z','#a3532f')+P('M148 20Q190 22 190 68H160Q162 34 148 20Z','#7d3b1f')+R(62,20,12,48,'#e8b83e')+R(146,20,12,48,'#e8b83e')}${R(28,66,164,70,'#8f4526',4)}${R(160,66,32,70,'#6f3219',4)}${R(28,64,164,9,'#e8b83e',2)}${R(62,66,12,70,'#e8b83e')}${R(146,66,12,70,'#e8b83e')}${R(94,62,32,36,'#d29a25',4)}${C(110,76,5,'#33150a')}${R(107.5,78,5,12,'#33150a',1)}</svg>`;
+// 전시관마다 다른 뒷벽
+const HILL=['M0 420Q200 250 420 400T860 330T1200 420V700H0Z','M0 430Q170 220 380 430Q560 250 780 430Q960 200 1200 430V700H0Z'];
+const BG=[
+ P(HILL[0],'#6a4427')+[[180,300],[420,220],[860,250],[1040,320]].map(([x,y])=>L(`M${x} ${y}q30 -26 70 -6l22 -18M${x+6} ${y}v32M${x+58} ${y-2}v34M${x+92} ${y-24}l10 -22M${x+92} ${y-24}l-8 -20`,'#d9a066',7)).join('')+[600,650,700].map(x=>C(x,200,13,'#d9a066')+L(`M${x} 214v40l-14 26M${x} 254l14 26M${x-20} 230h40`,'#d9a066',6)).join(''),
+ P(HILL[1],'#74232a')+[120,560,960].map(x=>L(`M${x} 170q24 -34 52 -6q26 -30 50 2q24 2 18 24h-128q-14 -14 8 -20`,'#d9a35a',6)).join('')+C(330,150,42,'#d9a35a')+C(850,140,34,'none','stroke="#d9a35a" stroke-width="7"'),
+ [150,470,800,1060].map((x,i)=>{const y=[170,300,160,290][i];return P(`M${x} ${y}q40 -50 90 -34l40 -22l-22 34q-30 40 -80 32l-46 34Z`,'#8dc2ae')+L(`M${x+112} ${y-40}l30 -22M${x-2} ${y+4}l-24 30`,'#e6f1ea',5)}).join('')+[60,340,660,960].map((x,i)=>L(`M${x} ${[340,150,240,420][i]}q16 -24 36 -6q22 -20 36 6q16 4 8 18h-84`,'#5fa08c',6)).join('')+P('M0 560q75 -50 150 0t150 0t150 0t150 0t150 0t150 0t150 0t150 0V700H0Z','#256257'),
+ C(260,130,46,'#c8402b')+C(940,130,46,'#f1e8cf')+P('M0 480L190 220L330 400L470 200L600 90L730 200L870 400L1010 220L1200 480V700H0Z','#1f3b70')+P('M470 200L600 90L730 200L660 220L600 170L540 220Z','#5f86bd')+P('M0 600q60 -40 120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0V700H0Z','#16305c'),
+ P('M470 640V240H730V640H660V400Q656 330 600 330T540 400V640Z','#7d5871')+R(450,214,300,30,'#8f6a83')+R(480,186,240,28,'#7d5871')+[90,250,860,1020].map((x,i)=>R(x,300+(i%2)*50,120,360,'#4c2c42')+P(`M${x-14} ${300+(i%2)*50}l24 -44h100l24 44Z`,'#3d2236')+R(x+22,350+(i%2)*50,26,40,'#a58297')+R(x+70,350+(i%2)*50,26,40,'#a58297')).join(''),
+ P('M0 470L200 270L380 430L560 240L800 440L980 260L1200 450V700H0Z','#284e65')+[[210,170,1],[600,130,1.3],[930,190,.9]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})">${P('M0 20Q24 -4 52 16Q60 -26 96 -32Q84 0 78 22Q66 44 30 38L-14 48Z','#e8f1f2')}${P('M-14 26L0 20L0 26Z','#e8b83e')}</g>`).join('')+L('M0 590H1200M0 630H1200','#1d3d50',9)+Array.from({length:20},(_,i)=>L(`M${i*62+20} 578v64`,'#1d3d50',8)).join('')
+];
+const bgS=(i)=>`<svg class="bg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g opacity=".75">${BG[i]}</g></svg>`;
+const caseS=a=>`<svg viewBox="0 0 220 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path class="cone" d="M96 0H124L214 262H6Z" fill="#ffeeb0" opacity=".38"/>${E(110,262,102,16,'#0004')}<g transform="translate(28 66) scale(1.03)">${ART[a]}</g><path d="M14 40H206V232H14Z" fill="#dff3f2" fill-opacity=".1" stroke="#e9f6f5" stroke-opacity=".65" stroke-width="3"/><path d="M28 52L60 52L30 130Z" fill="#fff" opacity=".22"/>${R(4,228,212,16,'#e4d3a6',2)}${R(16,244,188,56,'#a78653')}${R(150,244,54,56,'#86683c')}</svg>`;
+const objS=a=>`<svg class="obj" viewBox="-6 -4 172 164" aria-hidden="true">${ART[a]}</svg>`;
+// 박물관 바깥 모습
+function facade(day,open){const sky=day?['#f6a96b','#fbe0b0']:['#0b2a35','#2c7f7c'],st=day?'#ead9b4':'#b8b08e',sh=day?'#cdb488':'#8d8a6d',rf=day?'#3c5a5c':'#12292e';
+ return `<svg viewBox="0 0 1200 800" preserveAspectRatio="xMinYMax slice" aria-hidden="true"><defs><linearGradient id="sk${+day}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>${R(0,0,1200,800,`url(#sk${+day})`)}
+ ${day?C(860,430,90,'#fff0c4'):C(150,150,62,'#f5efcf')+C(176,134,56,'#113a44','opacity=".35"')+[[330,90],[470,190],[610,70],[720,160],[60,300],[880,90],[980,220],[1100,120],[260,220]].map(([x,y],i)=>C(x,y,i%2?2.5:4,'#f5efcf')).join('')}
+ ${P('M0 560Q160 400 340 520T700 470T1010 510T1200 440V800H0Z',day?'#d98f5e':'#1d5c5e')}${P('M0 640Q200 540 460 620T1200 560V800H0Z',day?'#b9704a':'#154a4e')}
+ ${P('M40 700H760V730H40Z',sh)}${P('M10 730H800V800H10Z',st)}${R(10,760,790,5,sh)}
+ ${R(80,430,640,270,st)}${R(560,430,160,270,sh)}
+ ${P('M20 440Q70 420 110 360H690Q730 420 780 440Z',rf)}${P('M110 360H690L684 348H116Z',day?'#66888a':'#2d4d52')}${Array.from({length:21},(_,i)=>L(`M${122+i*28} 364L${64+i*34} 436`,day?'#557678':'#21424a',4)).join('')}
+ ${P('M190 352Q222 330 240 280H560Q578 330 610 352Z',rf)}${P('M240 280H560L552 266H248Z',day?'#66888a':'#2d4d52')}
+ ${R(290,378,220,42,'#8f2a1c',3)}${T(400,408,'한밤의 박물관',25,'#f5e3b0')}
+ ${[104,206,308,466,568,670].map(x=>R(x-14,440,30,260,day?'#c4543a':'#9a3322')+R(x+8,440,8,260,'#6b1d10')).join('')}
+ ${[[128,'#e8b83e'],[230,'#e8b83e'],[592,'#e8b83e']].map(([x,c])=>R(x,480,58,110,day?'#7fa7a4':c,2)+L(`M${x+29} 480v110M${x} 535h58`,'#5a3a14',4)).join('')}
+ ${open?R(324,470,132,230,'#ffeeb0')+P('M324 470L290 486V718L324 700Z','#74200f')+P('M456 470L490 486V718L456 700Z','#74200f')+P('M324 700H456L520 800H260Z','#ffeeb0','opacity=".75"'):R(324,470,132,230,'#7c2314')+R(390,470,66,230,'#5f170b')+[[356,520],[424,520],[356,570],[424,570],[356,620],[424,620]].map(([x,y])=>C(x,y,11,'#e8b83e')+C(x,y-2,3.6,'#3c0f07')+R(x-2,y,4,9,'#3c0f07')).join('')}
+ ${open?myo(480,640,1.15,'joy'):myo(500,642,1.1)}</svg>`}
+/* 지도 */
+const warMap=i=>{const N=[ // 붉은색(북쪽) 땅의 남쪽 경계. 전선은 대략의 위치
+ 'M-20 0H300V218H-20Z',
+ 'M-20 0H300V294H187L165 294L149 296L150 306L149 326L150 342L130 380H-20Z',
+ 'M-20 0H300V60L199 66L183 86L139 82L105 114L67 106L57 142L38 158H-20Z',
+ 'M-20 0H300V244L180 246L136 250L114 256L92 260L60 262H-20Z',
+ 'M-20 0H300V190L'+MDL.slice(1).split('L').reverse().join('L')+'L80 232L20 236H-20Z'][i],u='w'+i;
+ return `<svg viewBox="22 4 200 408" aria-hidden="true"><clipPath id="${u}"><path d="${LAND}"/></clipPath>${R(0,0,270,415,'#dcebec',8)}${P(LAND,'#3a77a8')}<g clip-path="url(#${u})">${P(N,'#c4472f','stroke="#fff" stroke-width="4"')}</g>${L('M84 218H172','#14282b',2,'stroke-dasharray="6 6"')}${C(104,235,6,'#fff','stroke="#14282b" stroke-width="3"')}<text x="114" y="${i===2?262:242}" font-size="20" font-weight="700" stroke="#fff" stroke-width="4" paint-order="stroke" fill="#14282b" font-family="sans-serif">서울</text>${i===2?L('M36 290Q46 262 82 246M66 244L84 245L78 262','#14282b',6):''}</svg>`};
+const PLACE={
+ korea:()=>`<svg viewBox="-40 0 360 440" aria-hidden="true">${R(-40,0,360,440,'#bfdde0',12)}${P(LAND,'#f0e2b6','stroke="#8b7a4a" stroke-width="1.5"')}${C(227,238,4,'#8b7a4a')}${C(258,248,2.5,'#8b7a4a')}<g font-size="13" fill="#2f5d66" font-family="sans-serif" text-anchor="middle"><text x="236" y="190" font-size="17">동해</text><text x="24" y="246" font-size="17">서해</text><text x="222" y="258">울릉도</text><text x="272" y="266">독도</text></g>${[[65,177,'평양'],[102,287,'부여'],[174,304,'경주'],[164,329,'김해'],[90,398,'제주']].map(([x,y,t],i)=>L(`M${x} ${y}L${[[25,189],[25,304],[259,299],[248,367],[165,418]][i]}`,'#b83a26',2.5)+C(x,y,6,'#b83a26')+`<text x="${x+[22,18,0,-24,-24][i]}" y="${y+[-6,-7,-12,3,5][i]}" font-size="14" font-weight="700" text-anchor="middle" font-family="sans-serif" fill="#14282b">${t}</text>`).join('')}</svg>`,
+ hanyang:()=>`<svg viewBox="0 0 440 390" aria-hidden="true">${R(0,0,440,390,'#efe2bd',12)}${P('M60 120L120 56L160 100L220 34L282 98L322 58L380 122L330 160H110Z','#8fae84')}${P('M220 34L282 98L252 104L220 70L190 104L160 100Z','#6f9168')}${L('M220 34Q382 40 384 210T220 356T56 210T220 34','#5d564c',9)}${L('M220 34Q382 40 384 210T220 356T56 210T220 34','#a39a88',3,'stroke-dasharray="10 5"')}${L('M56 244H384M220 178V350','#d2b578',12)}${L('M20 300Q130 316 220 292T420 306','#8dbcc4',9,'opacity=".7"')}${P('M168 138L184 112H256L272 138Z','#2f3f45')}${R(180,138,80,34,'#b83a26')}${R(212,150,16,22,'#4a120a')}<text x="220" y="194" text-anchor="middle" font-size="17" font-weight="700" font-family="sans-serif">경복궁</text><g font-size="17" font-weight="700" font-family="sans-serif" text-anchor="middle" fill="#7c2314"><text x="290" y="38">북</text><text x="414" y="206">동</text><text x="26" y="206">서</text><text x="290" y="376">남</text></g></svg>`};
+/* ───────── 진행 ───────── */
+const $=i=>document.getElementById(i),KEY='museum5.play',RK='museum5.rank',WAIT='museum5.wait';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const srv=()=>window.google&&google.script&&google.script.run; // 구글 스프레드시트에 연결되었을 때만 있음
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const mmss=s=>{s=Math.floor(s);return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+HALLS.forEach(h=>h.ex=h.ex.filter(e=>LONG||!e.long));
+$('len').textContent=`${LONG?40:30}분쯤 걸려요. 오답은 ${WRONG}초, 힌트는 ${HINT}초가 기록에 더해져요.`;
+let S=null,scr='home',H=0,last=0,mute=false,Q=null,local=load(RK,[]),board=null,cls='all',mine=null,timer=0,sent='';
+const total=()=>S.sec+S.wrong*WRONG+Object.keys(S.hint).length*HINT,playing=()=>['lobby','hall','quiz'].includes(scr);
+const save=()=>S&&store(KEY,S);
+function show(id){scr=id;document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));if(id!=='rank')clearInterval(timer);last=Date.now();clk()}
+const clk=()=>S&&document.querySelectorAll('.clk').forEach(e=>e.textContent=mmss(total()));
+setInterval(()=>{if(!S||!playing())return;const n=Date.now();S.sec+=Math.max(0,n-last)/1000;last=n;clk();save()},500);
+/* 소리 */
+let ac;function tone(f,d=.3,g=.14,t=0,ty='triangle'){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext);ac.resume();const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime+t;o.type=ty;o.frequency.value=f;a.gain.setValueAtTime(g,n);a.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const good=()=>[392,523,659].forEach((f,i)=>tone(f,.35,.13,i*.1)),bad=()=>tone(165,.25,.12),fan=()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,.6,.13,i*.13));
+const snd=()=>document.querySelectorAll('.snd').forEach(b=>{b.textContent=mute?'소리 켜기':'소리 끄기';b.onclick=()=>{mute=!mute;snd()}});snd();
+
+/* 시작 */
+function home(){show('home');const s=load(KEY,null),b=$('cont');b.hidden=!s;if(s)b.textContent=`${s.c}반 ${s.n}번 이어 하기 (${mmss(s.sec)})`}
+const num=(id,max)=>{const v=$(id).value.trim();return /^\d+$/.test(v)&&+v>=1&&+v<=max?+v:0};
+$('f').onsubmit=e=>{e.preventDefault();const c=num('c',15),n=num('n',40);
+ if(!c||!n){$('err').textContent=!c?'반을 1부터 15 사이의 숫자로 적어 주세요.':'번호를 1부터 40 사이의 숫자로 적어 주세요.';$(c?'n':'c').focus();return}
+ $('err').textContent='';S={c,n,sec:0,done:{},keys:0,wrong:0,hint:{},id:Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
+ $('sh').textContent=`${c}반 ${n}번 탐험가, 일어나!`;$('sart').innerHTML=myoS();
+ $('sp').innerHTML=`<p>박물관 견학을 왔다가 깜빡 잠이 들었나 봐요. 눈을 떠 보니 불은 꺼지고 문은 모두 잠겼어요. 그때 돌짐승 하나가 눈을 반짝이며 다가옵니다.</p><p>“나는 무덤을 지키던 돌짐승 <b>묘묘</b>야. 여섯 전시관의 보물 열쇠를 모두 찾으면 출구를 열 수 있어. 내가 도와줄게!”</p><ul><li>유물을 눌러 수수께끼를 풀면 <b>글자 조각</b>이 나와요.</li><li>글자 네 개로 <b>보물 상자</b>를 열면 열쇠를 얻어요.</li><li>답을 찾는 실마리는 <b>전시 설명</b>에 있어요.</li><li>오답은 <b>${WRONG}초</b>, 힌트는 <b>${HINT}초</b>가 기록에 더해져요.</li></ul>`;show('story')};
+$('cont').onclick=()=>{S=load(KEY,null);S?lobby():home()};$('sgo').onclick=()=>{good();save();lobby()};
+$('hr').onclick=()=>rank();$('quit').onclick=()=>{save();home()};$('toL').onclick=()=>lobby();
+
+/* 안내도 */
+function lobby(){show('lobby');const k=S.keys;
+ $('lsay').innerHTML=myoS(k>5?'joy':'')+`<p>${k>5?'열쇠 여섯 개를 모두 찾았어! 이제 출구로 가서 문을 열자.':k?`열쇠 ${k}개를 찾았어. 다음은 ‘${HALLS[k].name}’ 전시관이야.`:'시대 순서대로 문이 열려. 첫 번째 전시관부터 들어가 보자!'}</p>`;
+ $('doors').innerHTML=HALLS.map((h,i)=>`<button class="door ${i===k?'now':''}" style="--w:${h.wall}" data-i="${i}" ${i>k?'disabled':''}><svg viewBox="0 0 160 170" aria-hidden="true">${i<k?`<g transform="translate(48 22) scale(2.2)">${keyG('#e8b83e')}</g>`:`<g transform="translate(14 14) scale(.83)">${ART[h.ex[0].art]}</g>`}</svg><span>${h.name}</span><em>${i<k?h.key:i===k?'들어가기':'잠겨 있어요'}</em></button>`).join('');
+ $('doors').querySelectorAll('button').forEach(b=>b.onclick=()=>hall(+b.dataset.i));
+ $('exit').innerHTML=`<div class="keys">${HALLS.map((h,i)=>keyS(i<k)).join('')}</div><button class="go" id="gt" ${k<6?'disabled':''}>${k<6?`출구: 열쇠 ${k}/6`:'출구 문 열기'}</button>`;$('gt').onclick=()=>quiz(GATE,-1)}
+
+/* 전시관 */
+function hall(i){H=i;const h=HALLS[i],w=h.word,free=4-h.ex.length,got=i<S.keys,n=h.ex.filter(e=>S.done[e.id]).length,all=n===h.ex.length;show('hall');
+ $('hall').style.setProperty('--w',h.wall);$('hh').textContent=h.name;document.querySelector('#hall .keys').innerHTML=HALLS.map((_,j)=>keyS(j<S.keys)).join('');
+ const W=$('wall');W.classList.toggle('lit',all);W.innerHTML=bgS(i)+`<div class="torch"></div><div class="cases" style="--n:${h.ex.length}">${h.ex.map(e=>`<button class="case ${S.done[e.id]?'done':''}" data-e="${e.id}">${caseS(e.art)}<span>${e.name}${S.done[e.id]?' ✓':''}</span></button>`).join('')}</div>`;
+ W.querySelectorAll('.case').forEach((b,j)=>b.onclick=()=>S.done[h.ex[j].id]?msgBox(`<h2>${h.ex[j].name}</h2><p>${h.ex[j].why}</p>`,'닫기'):quiz(h.ex[j],j));
+ // 묘묘가 먼저 찾아 둔 글자와 학생이 찾은 글자. 차례가 드러나지 않게 섞어서 보여 준다
+ const order=[2,0,3,1],bits=order.map((p,j)=>j<free||S.done[(h.ex[j-free]||{}).id]?w[p]:'');
+ $('floor').innerHTML=`<div class="say">${myoS(all?'joy':'')}<p>${got?h.sum:all?'글자 조각을 다 모았어! 보물 상자를 열어 봐.':n?`좋아, 유물 ${h.ex.length-n}개가 남았어. 손전등을 비춰 봐!`:h.hello+(free?' 글자 하나는 내가 미리 찾아 뒀어.':'')}</p></div><div class="bits">${bits.map(b=>`<i class="${b?'':'no'}">${b||'?'}</i>`).join('')}</div><button class="go" id="bx" ${all||got?'':'disabled'}>${got?'다음 전시관':'보물 상자'}</button>`;
+ $('bx').onclick=()=>got?(S.keys>i+1||i===5?lobby():hall(i+1)):quiz({id:'box'+i,art:null,type:'word',name:'보물 상자',ask:'글자 조각을 알맞은 순서로 끼우세요.',info:h.riddle,answer:w,hint:`첫 글자는 ‘${w[0]}’이에요.`},-2)}
+$('wall').addEventListener('pointermove',e=>{const r=$('wall').getBoundingClientRect(),s=$('wall').style;s.setProperty('--x',e.clientX-r.left+'px');s.setProperty('--y',e.clientY-r.top+$('wall').scrollTop+'px')});
+
+/* 문제 화면 */
+function quiz(e,j){Q={e,j};const T=e.type;$('quiz').style.setProperty('--w',j===-1?'#74200f':HALLS[H].wall);
+ $('qh').textContent=e.name;$('msg').textContent='';$('msg').className='';
+ $('info').innerHTML=(e.art?objS(e.art):chest(0))+`<h3>${e.name}</h3><p>${e.info}</p><p class="hint" id="ht" ${S.hint[e.id]?'':'hidden'}></p>`;if(S.hint[e.id])$('ht').textContent=e.hint;
+ $('hb').disabled=!!S.hint[e.id];$('hb').textContent=S.hint[e.id]?'힌트를 봤어요':`힌트 (+${HINT}초)`;
+ let how='';
+ if(['sort','match','blank','place'].includes(T)){Q.sel=null;Q.put={};Q.lock={};how=T==='sort'?'카드를 누른 다음, 넣을 칸을 누르세요.':T==='blank'?'낱말 카드를 누른 다음, 빈칸을 누르세요. 남는 카드도 있어요.':'카드를 누른 다음, 놓을 자리를 누르세요.';
+  if(T==='sort')Q.tk=e.items.map(([t,g])=>({t,g})),Q.tg=e.bins;
+  if(T==='match')Q.tk=e.pairs.map(([,t],g)=>({t,g})),Q.tg=e.pairs.map(p=>p[0]);
+  if(T==='place')Q.tk=e.spots.map(([t],g)=>({t,g})),Q.tg=e.spots;
+  if(T==='blank'){Q.tg=[...e.text.matchAll(/\[(.+?)\]/g)].map(m=>m[1]);Q.tk=Q.tg.map((t,g)=>({t,g})).concat(e.extra.map(t=>({t,g:-1})))}
+  Q.ord=shuf(Q.tk.map((_,i)=>i))}
+ if(T==='order'){Q.pos={};Q.lock={};do Q.ord=shuf(e.items.map((_,i)=>i));while(Q.ord.filter((v,i)=>v===i).length>1);how='첫 번째부터 차례로 누르세요. 다시 누르면 번호가 지워져요.'}
+ if(T==='multi'){Q.on={};Q.ord=shuf(e.items.map((_,i)=>i))}
+ if(T==='ox'){Q.on={};Q.lock={};Q.ord=shuf(e.items.map((_,i)=>i))}
+ if(T==='cipher'){Q.typed='';how='암호표에서 글자를 찾아 차례로 누르세요.'}
+ if(T==='word'){Q.typed=[];Q.ord=[2,0,3,1];how='글자를 누르면 앞 칸부터 채워져요. 채운 칸을 누르면 빠져요.'}
+ $('work').innerHTML=`<h3>${e.ask}</h3>${how?`<p class="how">${how}</p>`:''}<div id="wk" style="display:contents"></div>`;
+ draw();show('quiz');document.querySelector('.body').scrollTop=0}
+$('qx').onclick=()=>Q.j===-1?lobby():hall(H);
+$('hb').onclick=()=>{S.hint[Q.e.id]=1;save();$('ht').textContent=Q.e.hint;$('ht').hidden=false;$('hb').disabled=true;$('hb').textContent='힌트를 봤어요';$('ht').scrollIntoView({block:'nearest'});clk()};
+const say=(t,b)=>{$('msg').textContent=t;$('msg').className=b?'bad':''};
+
+function draw(){const e=Q.e,T=e.type,w=$('wk');
+ if(Q.tk){const at=g=>Q.tk.map((_,i)=>i).filter(i=>Q.put[i]===g),chip=i=>`<button class="tk ${Q.sel===i?'sel':''} ${Q.lock[i]?'ok':''}" data-t="${i}">${Q.tk[i].t}</button>`;
+  const can=Q.sel!=null?'can':'',slot=(g,st='')=>{const i=at(g)[0];return `<button class="slot ${i!=null?'full':can} ${Q.lock[i]?'ok':''}" data-g="${g}" ${st} aria-label="${i!=null?Q.tk[i].t:'빈칸'}">${i!=null?Q.tk[i].t:'?'}</button>`};
+  const tray=`<div class="tray">${Q.ord.filter(i=>Q.put[i]==null).map(chip).join('')}</div>`;
+  w.innerHTML=tray+(T==='sort'?`<div class="bins">${Q.tg.map((b,g)=>`<div class="bin ${can}" data-g="${g}"><button>${b}</button><div>${at(g).map(chip).join('')}</div></div>`).join('')}</div>`
+   :T==='match'?(Q.mo=Q.mo&&Q.mo.e===e?Q.mo:{e,o:shuf(Q.tg.map((_,i)=>i))}).o.map(g=>`<div class="pair"><p>${Q.tg[g]}</p>${slot(g)}</div>`).join('')
+   :T==='place'?`<div class="place">${PLACE[e.bg]()}${Q.tg.map(([,x,y],g)=>slot(g,`style="left:${x}%;top:${y}%"`)).join('')}</div>`
+   :(()=>{let g=0;return `<p class="pass">${e.text.replace(/\[.+?\]/g,()=>slot(g++))}</p>`})());
+  w.querySelectorAll('[data-t]').forEach(b=>b.onclick=v=>{const i=+b.dataset.t;if(Q.lock[i])return;if(Q.put[i]!=null){if(Q.sel!=null)return;v.stopPropagation();delete Q.put[i];Q.sel=null}else Q.sel=Q.sel===i?null:i;tone(520,.08,.05);say('');draw()});
+  w.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=+b.dataset.g,i=T==='sort'?null:at(g)[0];if(Q.lock[i])return;
+   if(Q.sel==null){if(i!=null){delete Q.put[i];draw()}else say('먼저 위에 있는 카드를 하나 누르세요.');return}
+   if(i!=null)delete Q.put[i];Q.put[Q.sel]=g;Q.sel=null;tone(440,.1,.06);say('');draw()})}
+ if(T==='order'){w.innerHTML=`<div class="list ${e.pic?'maps':''}">${Q.ord.map(i=>`<button class="it ${Q.pos[i]!=null?'on':''} ${Q.lock[i]?'ok':''}" data-i="${i}"><i>${Q.pos[i]!=null?Q.pos[i]+1:''}</i>${e.pic?warMap(i):''}<span>${e.items[i]}</span></button>`).join('')}</div>`;
+  w.querySelectorAll('.it').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(Q.lock[i])return;if(Q.pos[i]!=null)delete Q.pos[i];else{const u=Object.values(Q.pos);let k=0;while(u.includes(k))k++;Q.pos[i]=k}tone(440,.1,.06);say('');draw()})}
+ if(T==='multi'){w.innerHTML=`<div class="list">${Q.ord.map(i=>`<button class="it ${Q.on[i]?'on':''}" data-i="${i}" aria-pressed="${!!Q.on[i]}"><i>${Q.on[i]?'✓':''}</i><span>${e.items[i][0]}</span></button>`).join('')}</div>`;
+  w.querySelectorAll('.it').forEach(b=>b.onclick=()=>{Q.on[b.dataset.i]=!Q.on[b.dataset.i];tone(440,.1,.06);say('');draw()})}
+ if(T==='ox'){w.innerHTML=Q.ord.map(i=>`<div class="ox"><span>${e.items[i][0]}</span>${[1,0].map(v=>`<button class="${Q.lock[i]&&Q.on[i]===v?'ok':Q.on[i]===v?'on':''}" data-i="${i}" data-v="${v}">${v?'O':'X'}</button>`).join('')}</div>`).join('');
+  w.querySelectorAll('.ox button').forEach(b=>b.onclick=()=>{const i=b.dataset.i;if(Q.lock[i])return;Q.on[i]=+b.dataset.v;tone(440,.1,.06);say('');draw()})}
+ if(T==='cipher'){const A=[...e.answer],co=A.map(c=>{const r=e.grid.findIndex(x=>x.includes(c));return `${r+1}-${e.grid[r].indexOf(c)+1}`});
+  w.innerHTML=`<div class="code">${co.map((c,i)=>`<div class="${i===Q.typed.length?'at':''}">${c}<b>${Q.typed[i]||''}</b></div>`).join('')}</div><div class="grid"><span></span>${[1,2,3,4,5].map(i=>`<span>${i}</span>`).join('')}${e.grid.map((r,i)=>`<span>${i+1}</span>`+[...r].map(c=>`<button data-c="${c}">${c}</button>`).join('')).join('')}</div><div style="text-align:center"><button id="del">한 글자 지우기</button></div>`;
+  w.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(Q.typed.length<A.length)Q.typed+=b.dataset.c;tone(440,.1,.06);say('');draw()});$('del').onclick=()=>{Q.typed=Q.typed.slice(0,-1);draw()}}
+ if(T==='word'){w.innerHTML=`<div class="wslots">${[0,1,2,3].map(i=>`<button class="${Q.typed[i]==null?'empty':''}" data-s="${i}" aria-label="${i+1}번째 칸">${Q.typed[i]==null?'':e.answer[Q.typed[i]]}</button>`).join('')}</div><div class="tiles">${Q.ord.filter(p=>!Q.typed.includes(p)).map(p=>`<button data-p="${p}">${e.answer[p]}</button>`).join('')}</div>`;
+  w.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{let k=0;while(Q.typed[k]!=null)k++;Q.typed[k]=+b.dataset.p;tone(440,.1,.06);say('');draw()});
+  w.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{Q.typed[b.dataset.s]=null;draw()})}}
+
+$('ck').onclick=()=>{const e=Q.e,T=e.type;let miss=0,wrong=0,m='';
+ if(Q.tk){miss=T==='sort'?Q.tk.filter((_,i)=>Q.put[i]==null).length:Q.tg.length-Object.keys(Q.put).length;if(miss>0)return say(T==='sort'?`아직 넣지 않은 카드가 ${miss}장 있어요.`:`아직 빈 자리가 ${miss}곳 있어요.`,1);
+  Q.sel=null;Q.tk.forEach((t,i)=>{if(Q.put[i]==null)return;if(t.g===Q.put[i])Q.lock[i]=1;else{wrong++;delete Q.put[i]}});m=`맞은 카드는 초록색이에요. 틀린 ${wrong}장은 다시 놓아 보세요.`}
+ if(T==='order'){miss=e.items.length-Object.keys(Q.pos).length;if(miss)return say(`아직 누르지 않은 카드가 ${miss}장 있어요.`,1);
+  e.items.forEach((_,i)=>{if(Q.pos[i]===i)Q.lock[i]=1;else{wrong++;delete Q.pos[i]}});m=`초록색은 자리가 맞아요. 나머지 ${wrong}장의 순서를 다시 생각해 보세요.`}
+ if(T==='multi'){const on=e.items.map((x,i)=>!!Q.on[i]),need=e.items.filter(x=>x[1]).length,c=on.filter(Boolean).length;if(c!==need)return say(`${need}가지를 골라야 해요. 지금은 ${c}가지를 골랐어요.`,1);
+  wrong=on.filter((v,i)=>v&&!e.items[i][1]).length;m=`고른 것 가운데 ${wrong}가지가 틀렸어요.`}
+ if(T==='ox'){miss=e.items.filter((_,i)=>Q.on[i]==null).length;if(miss)return say(`아직 ${miss}개가 남았어요.`,1);
+  e.items.forEach((x,i)=>{if(Q.on[i]===x[1])Q.lock[i]=1;else{wrong++;delete Q.on[i]}});m=`초록색은 맞았어요. ${wrong}개를 다시 생각해 보세요.`}
+ if(T==='cipher'){if(Q.typed.length<e.answer.length)return say('암호를 끝까지 풀어 보세요.',1);const k=[...e.answer].findIndex((c,i)=>c!==Q.typed[i]);if(k>=0){wrong=1;Q.typed=Q.typed.slice(0,k);m=`${k+1}번째 글자부터 다시 찾아보세요.`}}
+ if(T==='word'){const t=[0,1,2,3].map(i=>Q.typed[i]);if(t.some(x=>x==null))return say('글자 네 개를 모두 끼워 주세요.',1);if(t.some((p,i)=>p!==i)){wrong=1;Q.typed=[];m='상자가 꿈쩍도 하지 않아요. 순서를 바꿔 보세요.'}}
+ if(wrong){S.wrong++;save();bad();draw();clk();return say(`${m} (+${WRONG}초)`,1)}
+ say('');draw();solved()};
+
+function msgBox(h,b,f){$('popb').innerHTML=h+`<div class="row"><button class="go" id="pk">${b}</button></div>`;$('pop').hidden=false;$('pk').focus();$('pk').onclick=()=>{$('pop').hidden=true;f&&f()}}
+function solved(){const e=Q.e,h=HALLS[H];
+ if(Q.j===-1){fan();return finish()}
+ if(Q.j===-2){S.keys=Math.max(S.keys,H+1);save();fan();return msgBox(`${chest(1)}<h2>${h.key}를 찾았다!</h2><p>${h.sum}</p>`,H===5?'안내도로 가기':'다음 전시관으로',()=>H===5?lobby():hall(H+1))}
+ S.done[e.id]=1;save();good();msgBox(`<div class="bit">${h.word[[2,0,3,1][Q.j+4-h.ex.length]]}</div><h2>글자 조각을 찾았다!</h2><p>${e.why}</p>`,'전시관으로 돌아가기',()=>hall(H))}
+
+/* 탈출 */
+const same=(a,b)=>a.id&&a.id===b.id;
+// 기록 코드: 반, 번호, 시간을 짧은 글자로 바꾼 것
+const enc=r=>{const v=(r.t*16+r.c)*64+r.n;return (v*31+(v*7+11)%31).toString(36).toUpperCase()},dec=s=>{const x=parseInt(s.replace(/[^0-9a-z]/gi,''),36),v=Math.floor(x/31);if(!(x>0)||x%31!==(v*7+11)%31)return null;const n=v%64,c=Math.floor(v/64)%16,t=Math.floor(v/1024);return c&&n&&n<=40&&t>=60?{c,n,t,h:0,w:0,id:'code'+x.toString(36)}:null};
+function finish(){const nh=Object.keys(S.hint).length,r=mine={c:S.c,n:S.n,t:Math.round(total()),h:nh,w:S.wrong,id:S.id},sec=S.sec;local.push(r);store(RK,local);store(KEY,null);S=null;
+ const old=$('end').querySelector('svg');if(old)old.remove();$('end').insertAdjacentHTML('afterbegin',facade(1,1));
+ $('fin').innerHTML=`<h1>${r.c}반 ${r.n}번, 탈출 성공!</h1><dl><div class="big"><dt>나의 기록</dt><dd class="num">${mmss(r.t)}</dd></div><div><dt>실제로 걸린 시간</dt><dd class="num">${mmss(sec)}</dd></div><div><dt>오답 ${r.w}번</dt><dd class="num">+${mmss(r.w*WRONG)}</dd></div><div><dt>힌트 ${nh}번</dt><dd class="num">+${mmss(nh*HINT)}</dd></div></dl>${srv()?'<small id="sent"></small><button id="again" hidden>다시 보내기</button>':`<small>기록 코드 <code>${enc(r)}</code><br>다른 기기의 랭킹 화면에 이 코드를 넣으면 기록을 한곳에 모을 수 있어요.</small>`}<button class="go" id="fr">랭킹 보기</button>`;
+ $('fr').onclick=()=>{cls='all';rank()};show('end');if(srv()){store(WAIT,load(WAIT,[]).concat(r));flush()}}
+// 아직 보내지 못한 기록을 하나씩 보낸다. 실패하면 이 기기에 남겨 두었다가 다시 보낸다
+let busy=false;
+function flush(){const g=srv(),q=load(WAIT,[]);const info=(t,b)=>{const s=$('sent');if(s){s.textContent=t;$('again').hidden=!b;$('again').onclick=flush}};
+ if(!g||busy)return;if(!q.length)return info('선생님 랭킹에 저장했어요.');busy=true;info('기록을 보내는 중이에요…');
+ g.withSuccessHandler(b=>{busy=false;board=b;store(WAIT,load(WAIT,[]).filter(x=>x.id!==q[0].id));if(scr==='rank')list();flush()}).withFailureHandler(()=>{busy=false;info('기록을 보내지 못했어요. 인터넷을 확인하고 다시 보내 주세요.',1)}).submitRecord(q[0])}
+
+/* 랭킹 */
+function rank(){show('rank');$('addf').hidden=!!srv();list();pull();clearInterval(timer);if(srv())timer=setInterval(pull,15000)}
+function pull(){const g=srv();if(!g)return list();flush();g.withSuccessHandler(b=>{board=b;list()}).withFailureHandler(()=>{$('rn').textContent='랭킹을 불러오지 못했어요. 새로고침을 눌러 주세요.'}).getRanking()}
+function list(){const best={};(srv()?board||[]:local).forEach(r=>{const k=r.c+'-'+r.n;if(!best[k]||r.t<best[k].t)best[k]=r});
+ const all=Object.values(best).sort((a,b)=>a.t-b.t),cs=[...new Set(all.map(r=>r.c))].sort((a,b)=>a-b);if(cls!=='all'&&!cs.includes(cls))cls='all';
+ $('tabs').innerHTML=['all',...cs].map(c=>`<button class="${c===cls?'on':''}" data-c="${esc(c)}">${c==='all'?'전체':esc(c)+'반'}</button>`).join('');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{cls=b.dataset.c==='all'?'all':+b.dataset.c;list()});
+ const l=all.filter(r=>cls==='all'||r.c===cls);let k=0;
+ $('list').innerHTML=l.length?`<table><thead><tr><th>순위</th><th>반, 번호</th><th>기록</th></tr></thead><tbody>${l.map((r,i)=>{if(!i||l[i-1].t!==r.t)k=i+1;return `<tr class="${k<4?'t'+k:''} ${mine&&mine.c===r.c&&mine.n===r.n?'me':''}"><td class="num">${k}</td><td>${esc(r.c)}반 ${esc(r.n)}번</td><td class="num">${mmss(+r.t||0)}</td></tr>`}).join('')}</tbody></table>`:`<div class="none">${myoS('sleep')}<h2>${srv()&&!board?'랭킹을 불러오고 있어요':'아직 탈출한 사람이 없어요'}</h2></div>`;
+ $('rn').textContent=(srv()?'모든 기기의 기록이에요.':'이 기기에 저장된 기록이에요.')+' 학생마다 가장 빠른 기록 하나만 보여요.'}
+$('rf').onclick=pull;$('rb').onclick=home;
+$('addf').onsubmit=e=>{e.preventDefault();const r=dec($('addc').value);if(!r){$('rn').textContent='코드가 맞지 않아요. 글자를 다시 확인해 주세요.';return}if(!local.some(x=>x.c===r.c&&x.n===r.n&&x.t===r.t)){local.push(r);store(RK,local)}$('addc').value='';list()};
+
+$('home').insertAdjacentHTML('afterbegin',facade(0,0));home();flush();
+</script>
+</body>
+</html>
